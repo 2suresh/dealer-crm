@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LIPL Dealer CRM — Demo, POC &amp; MVP Plan</title>
+<style>
+:root{
+  --ink:#191919; --grey:#5a5a5a; --soft:#7a7a7a; --line:#E6DFD3;
+  --orange:#D97757; --orange-d:#B65B3F; --orange-soft:#FCEFE6;
+  --teal:#3D8C8C; --teal-soft:#DCE7EA;
+  --green:#6E8B3D; --green-soft:#EAEFDC; --green-d:#4D6231;
+  --sand:#C9A66B; --slate:#5B7E91;
+  --cream:#FBF7F1; --bg:#F6F2EC;
+  --shadow: 0 4px 18px rgba(70,40,20,.08);
+  --maxw: 1040px;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  font-size:15.5px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{ max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+
+/* ===== Hero ===== */
+.hero{
+  background: linear-gradient(180deg, #FCEFE6 0%, #FBF7F1 100%);
+  border-bottom: 4px solid var(--orange);
+  padding: 56px 0 40px;
+}
+.hero .eyebrow{ font-size:12.5px; letter-spacing:.16em; color:var(--orange-d); font-weight:700; text-transform:uppercase; }
+.hero h1{ font-size: 44px; line-height: 1.08; margin: 6px 0 12px; letter-spacing:-0.015em; }
+.hero h1 span{ color: var(--orange); }
+.hero .sub{ font-size:18px; color: var(--grey); max-width: 720px; }
+.hero .meta{
+  margin-top: 28px; display:flex; gap: 22px; flex-wrap: wrap;
+  font-size:13.5px; color: var(--grey);
+}
+.hero .meta b{ color: var(--ink); font-weight:600; }
+.hero .pillset{ margin-top: 24px; display:flex; flex-wrap:wrap; gap: 10px; }
+.pill{ background:#fff; border:1px solid var(--line); border-radius: 22px; padding: 7px 14px; font-size:13px; color: var(--ink); box-shadow: var(--shadow); }
+.pill b{ color: var(--orange); }
+
+/* ===== Sections ===== */
+section{ padding: 56px 0 24px; }
+section + section{ border-top: 1px solid var(--line); }
+section h2{
+  font-size: 28px; margin: 0 0 4px; letter-spacing:-0.01em;
+}
+section h2 .num{
+  display:inline-block; background: var(--orange); color: #fff;
+  width: 34px; height:34px; border-radius:50%; text-align:center; line-height:34px;
+  font-size:15px; margin-right: 12px; vertical-align: middle;
+}
+section .lede{ color: var(--grey); margin: 6px 0 22px; max-width: 760px; }
+
+h3{ font-size: 17px; margin: 24px 0 8px; }
+h4{ font-size: 14px; margin: 16px 0 6px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em; }
+p{ margin: 6px 0 12px; }
+ul, ol{ margin: 6px 0 12px; padding-left: 22px; }
+li{ margin-bottom: 5px; }
+
+/* ===== KPI cards (data-driven proof) ===== */
+.kpi-row{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+.kpi{
+  background:#fff; border-radius: 14px; padding: 18px;
+  box-shadow: var(--shadow); border-top: 4px solid var(--orange);
+}
+.kpi.bad{ border-top-color: var(--orange-d); }
+.kpi.good{ border-top-color: var(--green); }
+.kpi .v{ font-size: 30px; font-weight: 800; letter-spacing:-0.02em; line-height:1.1; }
+.kpi .l{ font-size: 12px; color: var(--grey); text-transform: uppercase; letter-spacing:.06em; margin-top:6px; font-weight:600; }
+.kpi .n{ font-size: 13px; color: var(--soft); margin-top: 6px; }
+
+/* ===== Compare cards (before/after) ===== */
+.compare{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 14px 0 22px; }
+.card{
+  background:#fff; border-radius: 14px; padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.card.before{ border-left: 4px solid var(--orange-d); }
+.card.after{ border-left: 4px solid var(--green); }
+.card h4{ margin-top: 0; }
+.card .head{
+  display:flex; align-items:center; gap:8px; font-weight:700; font-size: 15px; margin-bottom: 10px;
+}
+.dot{ width: 10px; height:10px; border-radius:50%; }
+.dot.r{ background:#c0533a; }
+.dot.g{ background: var(--green); }
+
+/* ===== Mockups ===== */
+.mockups{ background: var(--cream); border-radius: 18px; padding: 30px; margin: 18px 0; }
+.mockups h3{ margin-top: 0; }
+.phones{
+  display:flex; gap: 22px; justify-content:center; flex-wrap: wrap; margin: 20px 0 8px;
+}
+.phone{
+  width: 240px; background:#1a1a1a; border-radius: 32px; padding: 12px;
+  box-shadow: 0 18px 32px rgba(0,0,0,0.22);
+}
+.phone .notch{
+  width: 70px; height: 18px; background:#1a1a1a; margin: -2px auto 6px; border-radius: 0 0 14px 14px;
+  position: relative; z-index: 2;
+}
+.phone .screen{
+  background:#fff; border-radius: 22px; height: 460px; overflow:hidden;
+  position: relative; display:flex; flex-direction: column;
+}
+.phone .statusbar{
+  display:flex; justify-content: space-between; padding: 6px 14px; font-size:11px; color: #111;
+}
+.phone .header{
+  padding: 10px 14px 8px; background: var(--orange); color: #fff; font-weight:700; font-size: 14px;
+  display:flex; justify-content: space-between; align-items: center;
+}
+.phone .header small{ font-weight:500; font-size:11px; opacity:.85; }
+.phone .body{ padding: 12px 14px; flex:1; overflow:hidden; font-size: 12.5px; color: var(--ink); }
+.phone .caption{ text-align:center; font-size:12px; color: var(--grey); margin-top: 10px; }
+
+.lead-card{
+  background:#fff; border: 1px solid #eee; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
+}
+.lead-card .n{ font-weight: 700; font-size: 12.5px; }
+.lead-card .m{ color: var(--soft); font-size: 11px; }
+.lead-card .tag{
+  display:inline-block; background: var(--orange-soft); color: var(--orange-d); padding:1px 6px;
+  border-radius: 8px; font-size: 10px; font-weight:600; margin-right: 4px;
+}
+.lead-card .tag.g{ background: var(--green-soft); color: var(--green-d); }
+.lead-card .tag.t{ background: var(--teal-soft); color: #1d4e4e; }
+
+.field{
+  font-size: 12px; color: var(--grey); margin-top: 8px;
+}
+.field .v{
+  display:block; color: var(--ink); border: 1px solid #ddd; border-radius: 6px;
+  padding: 6px 8px; background:#fff; margin-top: 3px; font-size: 12.5px;
+}
+.field .v.sel{ background: var(--orange-soft); border-color: var(--orange); color: var(--orange-d); font-weight:600; }
+.btn{
+  display:block; text-align:center; background: var(--orange); color:#fff; border:none;
+  padding: 11px; border-radius: 10px; font-weight: 700; margin-top: 14px; font-size: 13px;
+}
+.btn.g{ background: var(--green); }
+.btn.ghost{ background: #fff; color: var(--ink); border: 1px solid #ddd; }
+.success-icon{
+  width: 64px; height: 64px; background: var(--green); border-radius: 50%; margin: 30px auto 12px;
+  display:flex; align-items:center; justify-content:center; color: #fff; font-size: 34px;
+}
+
+/* Browser mockup */
+.browser{
+  background:#fff; border-radius: 14px; margin: 22px 0; box-shadow: var(--shadow); overflow: hidden;
+  border: 1px solid #e5e5e5;
+}
+.browser .chrome{
+  background:#efeae3; padding: 8px 14px; display:flex; align-items:center; gap: 8px;
+  border-bottom: 1px solid #e0d8cc;
+}
+.browser .chrome .dots{ display:flex; gap:5px; }
+.browser .chrome .dots span{ width:11px; height:11px; border-radius:50%; background:#d05050; }
+.browser .chrome .dots span:nth-child(2){ background:#e8b13a; }
+.browser .chrome .dots span:nth-child(3){ background:#54b65b; }
+.browser .chrome .url{
+  flex:1; background:#fff; border-radius: 6px; padding: 4px 10px; font-size: 12px; color: var(--soft);
+  border: 1px solid #e0d8cc;
+}
+.browser .app{
+  display:grid; grid-template-columns: 180px 1fr; min-height: 460px;
+}
+.browser .app .nav{
+  background: #1f1d1b; color: #d8d8d8; padding: 18px 14px; font-size: 13px;
+}
+.browser .app .nav .brand{ color: var(--orange); font-weight: 800; margin-bottom: 18px; font-size: 15px; }
+.browser .app .nav .item{
+  padding: 7px 8px; border-radius: 6px; margin-bottom: 3px; display:flex; gap:8px; align-items: center;
+}
+.browser .app .nav .item.active{ background: rgba(217,119,87,.18); color: #fff; }
+.browser .app .nav .item .ico{ width: 16px; height: 16px; background: rgba(255,255,255,0.18); border-radius: 4px; }
+.browser .app .main{ padding: 18px 22px; background: #fbfaf8; }
+.browser .app .main h5{ font-size: 18px; margin: 0 0 4px; font-weight: 700; }
+.browser .app .main .top{
+  display:flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+}
+.browser .app .main .top .sub{ font-size: 13px; color: var(--soft); }
+.browser .app .main .stat-row{
+  display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+}
+.browser .app .main .stat{
+  background:#fff; border:1px solid #eee; padding: 12px; border-radius: 10px;
+}
+.browser .app .main .stat .vv{ font-size: 22px; font-weight: 800; }
+.browser .app .main .stat .ll{ font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
+
+.queue .row{
+  background:#fff; border:1px solid #eee; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+  display:grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center;
+}
+.queue .row .who{ font-weight: 700; font-size: 13.5px; }
+.queue .row .meta{ font-size: 12px; color: var(--soft); margin-top: 2px; }
+.queue .row .tags{ display:flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.queue .row .tag{
+  font-size: 11px; padding: 2px 8px; border-radius: 8px; background: var(--orange-soft);
+  color: var(--orange-d); font-weight: 600;
+}
+.queue .row .tag.t{ background: var(--teal-soft); color: #1d4e4e; }
+.queue .row .age{ font-size: 12px; color: var(--soft); white-space: nowrap; }
+.btns-row{ display:flex; gap: 6px; }
+.bbtn{
+  background: var(--green); color: #fff; border: none; padding: 7px 12px; border-radius: 8px;
+  font-weight: 700; font-size: 12.5px; cursor: pointer;
+}
+.bbtn.ret{ background: #fff; color: var(--orange-d); border: 1px solid var(--orange); }
+
+/* Lead detail */
+.detail{ display:grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+.detail .info{ background:#fff; border:1px solid #eee; border-radius: 10px; padding: 14px; }
+.detail .info dl{ display:grid; grid-template-columns: 130px 1fr; row-gap: 4px; font-size: 13px; }
+.detail .info dt{ color: var(--soft); }
+.detail .info dd{ margin: 0; }
+.detail .side{ background:#fff; border:1px solid #eee; border-radius: 10px; padding: 14px; }
+.timeline{ list-style: none; padding: 0; margin: 8px 0 0; }
+.timeline li{
+  position: relative; padding: 6px 0 6px 18px; border-left: 2px solid var(--line);
+  font-size: 12.5px;
+}
+.timeline li:before{
+  content: ""; width: 8px; height: 8px; background: var(--orange); border-radius: 50%;
+  position: absolute; left: -5px; top: 11px;
+}
+.timeline small{ color: var(--soft); }
+
+/* Sync widget */
+.sync-widget{
+  display:inline-grid; grid-template-columns: auto auto; gap: 6px 18px;
+  background:#fff; border: 1px solid var(--green-soft); border-left: 4px solid var(--green);
+  padding: 12px 18px; border-radius: 10px; font-size: 13px;
+}
+.sync-widget b{ color: var(--green-d); }
+
+/* ===== Plan grids ===== */
+.plan-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 0; }
+.plan-card{
+  background: #fff; border-radius: 14px; padding: 22px; box-shadow: var(--shadow);
+  border-top: 4px solid var(--orange);
+}
+.plan-card.mvp{ border-top-color: var(--teal); }
+.plan-card h3{ margin-top: 0; }
+.plan-card .tagline{ color: var(--orange-d); font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing:.06em; }
+.plan-card.mvp .tagline{ color: var(--teal); }
+.plan-card .stat{
+  display:flex; gap: 18px; margin: 10px 0 12px; padding: 10px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line);
+}
+.plan-card .stat div b{ display:block; font-size: 20px; line-height: 1.2; }
+.plan-card .stat div small{ color: var(--soft); font-size: 11.5px; }
+
+/* ===== Tables ===== */
+table{ width:100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; background:#fff; border-radius: 10px; overflow: hidden; }
+th{ background: var(--orange); color:#fff; text-align: left; padding: 10px 12px; font-weight: 600; }
+td{ padding: 9px 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+tr:nth-child(even) td{ background: var(--cream); }
+
+/* ===== Timeline visual ===== */
+.tl{ display:flex; gap: 0; margin: 18px 0; flex-wrap: wrap; }
+.tl .step{
+  flex: 1; min-width: 130px; background:#fff; padding: 14px 14px; border-top: 4px solid var(--orange);
+  border-right: 1px solid var(--line);
+}
+.tl .step:last-child{ border-right: none; }
+.tl .step.poc{ border-top-color: var(--sand); }
+.tl .step.mvp{ border-top-color: var(--teal); }
+.tl .step.live{ border-top-color: var(--green); }
+.tl .step .wk{ font-size: 11.5px; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+.tl .step .ti{ font-weight: 700; margin: 4px 0 4px; }
+.tl .step .de{ font-size: 12.5px; color: var(--grey); }
+
+/* ===== The ask ===== */
+.ask-box{
+  background: linear-gradient(180deg, #2e2a26 0%, #1d1a17 100%); color: #fff;
+  border-radius: 18px; padding: 28px 30px; margin: 16px 0;
+}
+.ask-box h3{ color: #fff; margin: 0 0 8px; font-size: 22px; }
+.ask-box p{ color: #d3cec7; margin-bottom: 16px; }
+.ask-list{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+.ask-list .a{
+  background: rgba(255,255,255,0.06); border-radius: 12px; padding: 14px 16px; border-left: 3px solid var(--orange);
+}
+.ask-list .a b{ color: var(--orange); display:block; margin-bottom: 4px; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
+.ask-list .a span{ font-size: 14px; color: #fff; }
+
+footer{ text-align: center; padding: 30px 0; color: var(--soft); font-size: 12.5px; }
+
+/* Print */
+@media print{
+  body{ background:#fff; }
+  section{ page-break-inside: avoid; }
+  .hero{ padding: 30px 0; }
+  .ask-box{ background: #2e2a26 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+@media (max-width: 780px){
+  .kpi-row{ grid-template-columns: repeat(2, 1fr); }
+  .compare, .plan-grid{ grid-template-columns: 1fr; }
+  .browser .app{ grid-template-columns: 1fr; }
+  .browser .app .nav{ display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">LIPL South-Region Dealer · Proposal v1.0</div>
+    <h1>From spreadsheet relay<br>to a CRM your <span>reps actually use</span>.</h1>
+    <p class="sub">A mobile-first system where sales reps create leads in 30 seconds, back office approves with one tap, and the OEM keeps working in the Google Sheet they already know. Below: a live preview, a 4-week POC plan, and the 7-month MVP we'd like your approval to start.</p>
+    <div class="pillset">
+      <div class="pill">Built on your real data — <b>~1,200 leads, 6-month sample</b></div>
+      <div class="pill">For <b>Dealer Principal</b> review</div>
+      <div class="pill">Prepared by <b>Brightmindworks</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 1. The opportunity ===== -->
+<section><div class="wrap">
+  <h2><span class="num">1</span>The opportunity is hiding in plain sight</h2>
+  <p class="lede">Your team is already winning — 75% of leads end up deployed. The problem isn't demand. It's that the spreadsheet model lets too many open leads go silent, and your back office spends most of their time transcribing instead of selling.</p>
+
+  <div class="kpi-row">
+    <div class="kpi good"><div class="v">1,200</div><div class="l">Leads tracked</div><div class="n">6-month sample</div></div>
+    <div class="kpi good"><div class="v">~75%</div><div class="l">Already deployed</div><div class="n">Strong demand</div></div>
+    <div class="kpi bad"><div class="v">~200</div><div class="l">Open leads</div><div class="n">with no follow-up date</div></div>
+    <div class="kpi bad"><div class="v">~50%</div><div class="l">Of leads</div><div class="n">come from just 3 territories</div></div>
+  </div>
+
+  <h3>What's quietly costing you deals</h3>
+  <div class="compare">
+    <div class="card before">
+      <div class="head"><span class="dot r"></span>Today</div>
+      <ul>
+        <li>Reps phone the back office. Back office transcribes into the sheet.</li>
+        <li>Of the ~200 open leads, <b>nearly all have no follow-up date</b> recorded.</li>
+        <li>Lead source is captured for <b>~2%</b> of leads — you can't tell what's working.</li>
+        <li>Customer contact is missing for <b>~90%</b> of records — re-engagement is hard.</li>
+        <li>OEM and back office both edit the same sheet — collisions happen.</li>
+      </ul>
+    </div>
+    <div class="card after">
+      <div class="head"><span class="dot g"></span>With the new system</div>
+      <ul>
+        <li>Reps create leads on their phone in &lt;30 seconds. No transcription.</li>
+        <li>Lead can't advance to "Quote" without a follow-up date — the system enforces discipline.</li>
+        <li>Lead source is mandatory at creation — pick from a list, always captured.</li>
+        <li>Back office becomes an approver and quoter, not a typist — same team, more deals.</li>
+        <li>OEM keeps editing the Google Sheet. The system mirrors changes — no disruption for them.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== 2. The product ===== -->
+<section><div class="wrap">
+  <h2><span class="num">2</span>What it looks like</h2>
+  <p class="lede">Three surfaces: a mobile app for sales reps, a web console for back office, and a sync service that keeps the existing Google Sheet in lock-step. The mockups below are how we'd ship the POC.</p>
+
+  <!-- Mobile mockups -->
+  <div class="mockups">
+    <h3>Mobile app — for Sales Reps</h3>
+    <p style="color: var(--grey); margin: 0 0 0 0;">Three screens: see my leads, create a new one, confirmation.</p>
+    <div class="phones">
+      <!-- Phone 1: home -->
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+          <div class="header">My Leads <small>4 active</small></div>
+          <div class="body">
+            <div class="lead-card">
+              <div class="n">BlueRock Construction Ltd</div>
+              <div class="m">EX-220LC · BH · ₹—</div>
+              <div style="margin-top:6px"><span class="tag g">Approved</span><span class="tag">Follow-up: today</span></div>
+            </div>
+            <div class="lead-card">
+              <div class="n">Pioneer Constructors</div>
+              <div class="m">EX-220 · BH · 1 unit</div>
+              <div style="margin-top:6px"><span class="tag t">Engaged</span><span class="tag">Follow-up: Fri</span></div>
+            </div>
+            <div class="lead-card">
+              <div class="n">VK Earth Movers</div>
+              <div class="m">EX-150 · KA · 2 units</div>
+              <div style="margin-top:6px"><span class="tag">Pending approval</span></div>
+            </div>
+            <button class="btn">+ New Lead</button>
+          </div>
+        </div>
+        <div class="caption">Home — pipeline at a glance</div>
+      </div>
+
+      <!-- Phone 2: create lead -->
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+          <div class="header">New Lead <small>Step 1 of 1</small></div>
+          <div class="body">
+            <div class="field">Customer name<span class="v">Anantha Constructions</span></div>
+            <div class="field">Contact number<span class="v">+91 98XXXX0123</span></div>
+            <div class="field">Territory<span class="v sel">Zone-S1</span></div>
+            <div class="field">Model of interest<span class="v sel">EX-220LC</span></div>
+            <div class="field">Lead source<span class="v">Field visit</span></div>
+            <div class="field">Probable close<span class="v">June 2026</span></div>
+            <button class="btn">Submit for approval</button>
+          </div>
+        </div>
+        <div class="caption">30-second lead capture — offline-capable</div>
+      </div>
+
+      <!-- Phone 3: success -->
+      <div class="phone">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+          <div class="header">Submitted <small>&nbsp;</small></div>
+          <div class="body" style="text-align:center;">
+            <div class="success-icon">✓</div>
+            <div style="font-weight:700; margin-bottom: 6px;">Lead sent for approval</div>
+            <div style="font-size:12.5px; color: var(--grey);">Anantha Constructions · EX-220LC<br>Lead ID: LIPL-KA-2026-000841</div>
+            <div style="font-size:12px; color: var(--soft); margin-top: 16px;">
+              Back office will review within<br><b style="color: var(--green-d)">4 hours</b>.
+              You'll get a push when it's approved.
+            </div>
+            <button class="btn ghost">View my leads</button>
+          </div>
+        </div>
+        <div class="caption">Instant confirmation + Lead ID</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back office web -->
+  <h3>Back Office web — Approval Queue</h3>
+  <p style="color: var(--grey)">One screen replaces the back-office transcription job.</p>
+  <div class="browser">
+    <div class="chrome">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="url">crm.lipl-dealer.in / leads / approvals</div>
+    </div>
+    <div class="app">
+      <div class="nav">
+        <div class="brand">LIPL CRM</div>
+        <div class="item"><span class="ico"></span>Dashboard</div>
+        <div class="item active"><span class="ico"></span>Approvals <span style="margin-left:auto; background: var(--orange); color: #fff; font-size: 10px; padding: 1px 7px; border-radius:10px;">5</span></div>
+        <div class="item"><span class="ico"></span>Pipeline</div>
+        <div class="item"><span class="ico"></span>Quotations</div>
+        <div class="item"><span class="ico"></span>Customers</div>
+        <div class="item"><span class="ico"></span>Reports</div>
+        <div class="item"><span class="ico"></span>Sync health</div>
+        <div class="item"><span class="ico"></span>Admin</div>
+      </div>
+      <div class="main">
+        <div class="top">
+          <div><h5>Approval Queue</h5><div class="sub">5 leads waiting for review · longest pending 2h 14m</div></div>
+          <div style="font-size:12.5px;color:var(--soft);">Today · 20 May 2026</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="vv">5</div><div class="ll">Pending</div></div>
+          <div class="stat"><div class="vv">12</div><div class="ll">Approved today</div></div>
+          <div class="stat"><div class="vv">1</div><div class="ll">Returned</div></div>
+          <div class="stat"><div class="vv">4h</div><div class="ll">Avg approval time</div></div>
+        </div>
+
+        <div class="queue">
+          <div class="row">
+            <div>
+              <div class="who">Anantha Constructions</div>
+              <div class="meta">By <b>Vinod (Rep)</b> · Zone-S1 · 2 min ago</div>
+              <div class="tags"><span class="tag">EX-220LC</span><span class="tag t">Field visit</span><span class="tag">1 unit</span></div>
+            </div>
+            <div class="age">2 min</div>
+            <div class="btns-row"><button class="bbtn">Approve</button><button class="bbtn ret">Return</button></div>
+          </div>
+          <div class="row">
+            <div>
+              <div class="who">VK Earth Movers</div>
+              <div class="meta">By <b>Suresh (Rep)</b> · Zone-S2 · 38 min ago</div>
+              <div class="tags"><span class="tag">EX-150</span><span class="tag t">Existing client</span><span class="tag">2 units</span></div>
+            </div>
+            <div class="age">38 min</div>
+            <div class="btns-row"><button class="bbtn">Approve</button><button class="bbtn ret">Return</button></div>
+          </div>
+          <div class="row">
+            <div>
+              <div class="who">Marathwada Crushers</div>
+              <div class="meta">By <b>Ravi (Rep)</b> · Zone-N1 · 1h 12m ago</div>
+              <div class="tags"><span class="tag">EX-250LR</span><span class="tag t">Client reference</span><span class="tag">1 unit</span></div>
+            </div>
+            <div class="age">1h 12m</div>
+            <div class="btns-row"><button class="bbtn">Approve</button><button class="bbtn ret">Return</button></div>
+          </div>
+          <div class="row">
+            <div>
+              <div class="who">Kerala Infrabuild</div>
+              <div class="meta">By <b>Akash (Rep)</b> · Zone-S3 · 2h 14m ago · <span style="color: var(--orange-d); font-weight:600;">⚠ overdue</span></div>
+              <div class="tags"><span class="tag">EX-080</span><span class="tag t">Field visit</span><span class="tag">1 unit</span></div>
+            </div>
+            <div class="age">2h 14m</div>
+            <div class="btns-row"><button class="bbtn">Approve</button><button class="bbtn ret">Return</button></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Lead detail -->
+  <h3>Lead 360 — for the back office, POG, and dealer principal</h3>
+  <div class="browser">
+    <div class="chrome">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="url">crm.lipl-dealer.in / leads / LIPL-KA-2026-000841</div>
+    </div>
+    <div class="app">
+      <div class="nav">
+        <div class="brand">LIPL CRM</div>
+        <div class="item"><span class="ico"></span>Dashboard</div>
+        <div class="item"><span class="ico"></span>Approvals</div>
+        <div class="item active"><span class="ico"></span>Pipeline</div>
+        <div class="item"><span class="ico"></span>Quotations</div>
+        <div class="item"><span class="ico"></span>Customers</div>
+        <div class="item"><span class="ico"></span>Reports</div>
+        <div class="item"><span class="ico"></span>Sync health</div>
+        <div class="item"><span class="ico"></span>Admin</div>
+      </div>
+      <div class="main">
+        <div class="top">
+          <div>
+            <h5>Anantha Constructions <span style="font-size:13px; color: var(--soft); font-weight: 400;">· LIPL-KA-2026-000841</span></h5>
+            <div class="sub"><span class="tag t" style="background: var(--green-soft); color: var(--green-d); padding: 2px 8px; border-radius: 8px;">Approved · Engaged</span> · Created by Vinod · 2 min ago</div>
+          </div>
+          <div class="btns-row"><button class="bbtn ret">Log activity</button><button class="bbtn">Send quote</button></div>
+        </div>
+
+        <div class="detail">
+          <div class="info">
+            <h4>Dealer-owned fields</h4>
+            <dl>
+              <dt>Territory</dt><dd>Zone-S1</dd>
+              <dt>Sales Rep</dt><dd>Vinod K.</dd>
+              <dt>Model</dt><dd>EX-220LC</dd>
+              <dt>Deal size</dt><dd>1 unit</dd>
+              <dt>Source</dt><dd>Field visit</dd>
+              <dt>Probability</dt><dd>40%</dd>
+              <dt>Estimated close</dt><dd>30 Jun 2026</dd>
+              <dt>Next follow-up</dt><dd><b style="color: var(--orange-d)">22 May 2026</b></dd>
+            </dl>
+            <h4 style="margin-top: 16px;">OEM-owned fields <span style="font-size: 10px; background: var(--teal-soft); color: #1d4e4e; padding: 2px 7px; border-radius: 8px;">synced from Google Sheet</span></h4>
+            <dl>
+              <dt>Order No (OFM)</dt><dd style="color: var(--soft)">— pending OEM —</dd>
+              <dt>Base Model</dt><dd style="color: var(--soft)">— pending OEM —</dd>
+              <dt>Funding Status</dt><dd style="color: var(--soft)">— pending OEM —</dd>
+              <dt>Dispatch Plan</dt><dd style="color: var(--soft)">— pending OEM —</dd>
+            </dl>
+          </div>
+          <div class="side">
+            <h4>Activity timeline</h4>
+            <ul class="timeline">
+              <li><b>Approved by Back Office</b><br><small>2 min ago · Priya R.</small></li>
+              <li><b>Lead submitted</b><br><small>2 min ago · Vinod K. on mobile</small></li>
+              <li><b>Field visit logged</b><br><small>1h ago · Pioneer site, Site Alpha</small></li>
+            </ul>
+            <h4 style="margin-top: 16px;">Files</h4>
+            <div style="font-size:12.5px; color: var(--soft);">No files yet — attach KYC / photos.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <h3>Dashboard — for Dealer Principal &amp; POG</h3>
+  <div class="browser">
+    <div class="chrome">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="url">crm.lipl-dealer.in / dashboard</div>
+    </div>
+    <div class="app">
+      <div class="nav">
+        <div class="brand">LIPL CRM</div>
+        <div class="item active"><span class="ico"></span>Dashboard</div>
+        <div class="item"><span class="ico"></span>Approvals</div>
+        <div class="item"><span class="ico"></span>Pipeline</div>
+        <div class="item"><span class="ico"></span>Quotations</div>
+        <div class="item"><span class="ico"></span>Customers</div>
+        <div class="item"><span class="ico"></span>Reports</div>
+        <div class="item"><span class="ico"></span>Sync health</div>
+        <div class="item"><span class="ico"></span>Admin</div>
+      </div>
+      <div class="main">
+        <div class="top">
+          <div><h5>Dashboard — South-Region dealer</h5><div class="sub">Last refresh: just now · Filter: this month, all territories</div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="vv">38</div><div class="ll">New leads · this month</div></div>
+          <div class="stat"><div class="vv">23</div><div class="ll">Deployed · this month</div></div>
+          <div class="stat"><div class="vv">186</div><div class="ll">Open pipeline</div></div>
+          <div class="stat"><div class="vv">96%</div><div class="ll">Sheet sync health</div></div>
+        </div>
+
+        <!-- mini funnel as SVG -->
+        <svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; background:#fff; border-radius:10px; border: 1px solid #eee; padding: 8px;">
+          <text x="14" y="22" font-family="Helvetica" font-size="13" font-weight="700" fill="#191919">Pipeline funnel — open + closed this period</text>
+          <!-- bars -->
+          <g font-family="Helvetica" font-size="11" fill="#191919">
+            <rect x="20" y="40" width="700" height="20" fill="#3D8C8C"/><text x="730" y="55">Engaged · 42</text>
+            <rect x="20" y="68" width="500" height="20" fill="#3D8C8C"/><text x="530" y="83">Proposal · 22</text>
+            <rect x="20" y="96" width="120" height="20" fill="#3D8C8C"/><text x="150" y="111">Order · 3</text>
+            <rect x="20" y="124" width="450" height="20" fill="#3D8C8C"/><text x="480" y="139">Under Finance · 97</text>
+            <rect x="20" y="152" width="100" height="20" fill="#6E8B3D"/><text x="130" y="167">Cleared · 19</text>
+            <rect x="20" y="180" width="700" height="20" fill="#D97757"/><text x="730" y="195">Deployed · 608</text>
+            <rect x="20" y="208" width="45" height="20" fill="#9C6B5C"/><text x="75" y="223">Lost · 8</text>
+          </g>
+        </svg>
+
+        <div style="margin-top: 14px;">
+          <div class="sync-widget">
+            <span>Google Sheet sync</span><b>● Healthy</b>
+            <span>Last push</span><b>12 seconds ago</b>
+            <span>Last pull</span><b>1 min 04 s ago</b>
+            <span>Today</span><b>47 pushed · 23 pulled · 0 conflicts</b>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div></section>
+
+<!-- ===== 3. POC plan ===== -->
+<section><div class="wrap">
+  <h2><span class="num">3</span>The POC — prove it works in 4 weeks</h2>
+  <p class="lede">A short, contained pilot in your highest-volume territory. Just enough to prove that reps will use the mobile app, that the back office can approve faster than they can transcribe, and that the Google Sheet stays in lock-step. At the end of week 4, you decide: go bigger, or stop.</p>
+
+  <div class="plan-grid">
+    <div class="plan-card">
+      <div class="tagline">Phase 1 · POC</div>
+      <h3>4-week proof of concept</h3>
+      <div class="stat">
+        <div><b>4 weeks</b><small>kickoff to demo</small></div>
+        <div><b>1 territory</b><small>Zone-N1 (top performer)</small></div>
+        <div><b>~8 users</b><small>5 reps · 2 BO · 1 principal</small></div>
+        <div><b>₹8–12L</b><small>fixed-price milestone</small></div>
+      </div>
+
+      <h4>What's in scope</h4>
+      <ul>
+        <li>Mobile app — rep can <b>create a lead and log an activity</b></li>
+        <li>Web console — back office can <b>approve / return</b> and see lead detail</li>
+        <li>Google Sheet sync — <b>system → sheet</b> (one direction for POC)</li>
+        <li>One dashboard — funnel + territory performance</li>
+        <li>Field-level audit log</li>
+      </ul>
+      <h4>What's deferred</h4>
+      <ul>
+        <li>Quotation, finance &amp; dispatch modules</li>
+        <li>Sheet → system reverse sync (manual reconciliation for POC)</li>
+        <li>Multi-tenancy, offline-edit on mobile</li>
+        <li>Multi-language UI, advanced reporting</li>
+      </ul>
+    </div>
+
+    <div class="plan-card mvp">
+      <div class="tagline">Phase 2 · MVP</div>
+      <h3>7-month MVP (post-POC)</h3>
+      <div class="stat">
+        <div><b>7 months</b><small>from POC sign-off</small></div>
+        <div><b>All territories</b><small>30+ in scope</small></div>
+        <div><b>~200 users</b><small>reps + BO + managers</small></div>
+        <div><b>₹50–75L</b><small>milestone-based</small></div>
+      </div>
+
+      <h4>What you get</h4>
+      <ul>
+        <li>9 modules — capture, approval, customer 360, quote, follow-up, sync, dashboards, admin, audit</li>
+        <li>Full bidirectional Google Sheet sync with conflict handling</li>
+        <li>Offline-capable mobile app with conflict review</li>
+        <li>Role-based access — Sales Rep, Back Office, POG, Principal</li>
+        <li>5 dashboards · CSV/PDF export · SLA-driven approvals</li>
+        <li>Data migration from existing master file</li>
+      </ul>
+      <h4>Optional later</h4>
+      <ul>
+        <li>Native OEM portal (when LIPL is ready to leave the sheet)</li>
+        <li>Multi-dealer / multi-tenant (if you grow this product)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>POC success metrics — what we'll measure</h3>
+  <table>
+    <tr><th>Metric</th><th>Target by week 4</th><th>How we'll measure</th></tr>
+    <tr><td>% of new leads created on mobile (not phoned in)</td><td>≥ 80%</td><td>Compare mobile-created vs. sheet-created counts</td></tr>
+    <tr><td>Approval turnaround (lead submitted → approved)</td><td>p50 &lt; 1h · p95 &lt; 4h</td><td>System timestamps</td></tr>
+    <tr><td>Follow-up date filled at lead creation</td><td>100%</td><td>Form-level enforcement</td></tr>
+    <tr><td>Lead source captured</td><td>100%</td><td>Form-level enforcement</td></tr>
+    <tr><td>Data parity: system rows ↔ Google Sheet rows</td><td>≥ 99%</td><td>Daily reconciliation report</td></tr>
+    <tr><td>User satisfaction (reps + back office)</td><td>≥ 7 / 10</td><td>End-of-pilot survey</td></tr>
+    <tr><td>P1 defects open at week 4</td><td>0</td><td>QA log</td></tr>
+  </table>
+</div></section>
+
+<!-- ===== 4. Timeline ===== -->
+<section><div class="wrap">
+  <h2><span class="num">4</span>What happens in the next 4 weeks</h2>
+  <p class="lede">Week-by-week plan. The dealer principal sees something tangible at the end of every week — not just a status update.</p>
+
+  <div class="tl">
+    <div class="step poc">
+      <div class="wk">Week 1 · POC kickoff</div>
+      <div class="ti">Design &amp; sandbox</div>
+      <div class="de">Workshops with 2 reps + back office. Field walkthrough. Sandbox CRM connected to a copy of your sheet.</div>
+    </div>
+    <div class="step poc">
+      <div class="wk">Week 2 · Build</div>
+      <div class="ti">Mobile + approval</div>
+      <div class="de">Lead capture form and approval queue working end-to-end against the sandbox. Daily standups with back office.</div>
+    </div>
+    <div class="step poc">
+      <div class="wk">Week 3 · Live with reps</div>
+      <div class="ti">Pilot starts</div>
+      <div class="de">5 reps in Zone-N1 install the app and start creating leads. Back office approves real leads. Sheet sync is on.</div>
+    </div>
+    <div class="step poc">
+      <div class="wk">Week 4 · Decision</div>
+      <div class="ti">Demo &amp; go/no-go</div>
+      <div class="de">Live demo with metrics. Dealer Principal reviews and signs off (or stops) the MVP build.</div>
+    </div>
+    <div class="step mvp">
+      <div class="wk">Months 2–7 · MVP build</div>
+      <div class="ti">Full system</div>
+      <div class="de">All 9 modules. Phased territory rollout. Full bidirectional sheet sync. Training and change management.</div>
+    </div>
+    <div class="step live">
+      <div class="wk">Month 8+</div>
+      <div class="ti">Live &amp; hypercare</div>
+      <div class="de">Spreadsheet decommissioned for dealer entry (OEM continues). Daily ops handed to L1/L2 support. Roadmap continues.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== 5. Investment & value ===== -->
+<section><div class="wrap">
+  <h2><span class="num">5</span>Investment &amp; what you get back</h2>
+  <p class="lede">Two stage gates: a small POC investment to de-risk, then a larger MVP investment if and only if the POC delivers. You can stop after the POC with no further commitment.</p>
+
+  <table>
+    <tr><th style="width: 30%;">Item</th><th>Investment</th><th>What's delivered</th><th style="width:20%">Stage gate</th></tr>
+    <tr>
+      <td><b>POC</b> · 4 weeks</td>
+      <td>₹8L – ₹12L (fixed)</td>
+      <td>Live mobile app, web approval queue, one-way sheet sync, one dashboard, in 1 territory</td>
+      <td>Week 4 demo · approve to proceed</td>
+    </tr>
+    <tr>
+      <td><b>MVP build</b> · 7 months</td>
+      <td>₹50L – ₹75L (milestone)</td>
+      <td>All 9 modules, all territories, bidirectional sheet sync, training, migration</td>
+      <td>Monthly milestone reviews</td>
+    </tr>
+    <tr>
+      <td><b>Annual run</b> · year 2+</td>
+      <td>₹12L – ₹18L / year</td>
+      <td>Cloud hosting (India region), L1/L2 support, security patches, minor enhancements</td>
+      <td>Renewable</td>
+    </tr>
+  </table>
+
+  <h3>Where the value comes from</h3>
+  <div class="kpi-row">
+    <div class="kpi"><div class="v">~30%</div><div class="l">Back office time</div><div class="n">freed from transcription</div></div>
+    <div class="kpi"><div class="v">~24h</div><div class="l">Faster lead capture</div><div class="n">vs. waiting for phone-relay</div></div>
+    <div class="kpi"><div class="v">100%</div><div class="l">Follow-up coverage</div><div class="n">vs. ~1% today</div></div>
+    <div class="kpi"><div class="v">0</div><div class="l">Data collisions</div><div class="n">dealer ↔ OEM in the sheet</div></div>
+  </div>
+
+  <p style="color: var(--grey); font-size: 13.5px;">We've intentionally not put a rupee number on revenue upside — that depends on your deal sizes and your discount discipline. The point is that even a single-percentage-point conversion uplift on your 800-lead pipeline pays for the MVP many times over, and the back-office capacity it frees up effectively gives you 1–2 extra staff without hiring anyone.</p>
+</div></section>
+
+<!-- ===== 6. The OEM ===== -->
+<section><div class="wrap">
+  <h2><span class="num">6</span>What changes for the OEM (LIPL)</h2>
+  <p class="lede">Nothing — on day one. The OEM ASM and Order Desk keep opening the same Google Sheet they already use. The new system mirrors their changes into the dealer CRM, and pushes dealer-side updates into the sheet. We can offer LIPL a native portal later, when they're ready.</p>
+
+  <div class="compare">
+    <div class="card after">
+      <div class="head"><span class="dot g"></span>What stays the same for LIPL</div>
+      <ul>
+        <li>Same Google Sheet, same URL, same 17 OEM columns</li>
+        <li>Same workflow — open the sheet, fill order / dispatch / finance fields</li>
+        <li>No training, no new tool to learn</li>
+      </ul>
+    </div>
+    <div class="card after">
+      <div class="head"><span class="dot g"></span>What gets better for LIPL</div>
+      <ul>
+        <li>Dealer updates arrive within seconds, not days</li>
+        <li>No more dealer fields being accidentally overwritten</li>
+        <li>Cleaner data — fewer duplicates, every lead has an ID</li>
+        <li>Optional: when ready, switch to a native LIPL portal with no data migration</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== 7. The ask ===== -->
+<section><div class="wrap">
+  <h2><span class="num">7</span>What we'd like you to approve</h2>
+
+  <div class="ask-box">
+    <h3>Three approvals to start the POC</h3>
+    <p>Each is small. Together they let us run a 4-week proof and come back with results that decide the MVP.</p>
+    <div class="ask-list">
+      <div class="a"><b>1 · Budget</b><span>Sign off the <b style="color:#fff">₹8–12L POC</b> as a fixed-price engagement. No commitment beyond it.</span></div>
+      <div class="a"><b>2 · Territory &amp; people</b><span>Nominate <b style="color:#fff">Zone-N1</b> (or your preferred territory), <b style="color:#fff">5 sales reps</b>, and <b style="color:#fff">2 back office</b> for the pilot.</span></div>
+      <div class="a"><b>3 · Cadence</b><span>Block <b style="color:#fff">30 minutes weekly</b> for a status review and a <b style="color:#fff">90-minute demo</b> at week 4.</span></div>
+    </div>
+  </div>
+
+  <h3>Decision deadline</h3>
+  <p>To start the POC on the first Monday of next month, we'd need approval on these three items in the next <b>10 working days</b>. Once approved, the team is allocated and the territory team is briefed within a week.</p>
+
+  <h3>Risks of doing nothing</h3>
+  <ul>
+    <li>The ~200 open leads with no follow-up date today are likely to keep going cold.</li>
+    <li>Back office capacity stays bottlenecked — every new rep adds load instead of removing it.</li>
+    <li>Top performers (Zone-N1 at 96% conversion) keep carrying the average; weaker territories (Zone-S1 at 16%) stay weak because there's no visibility to coach them.</li>
+    <li>OEM/dealer data collisions in the sheet will keep happening as volumes grow.</li>
+  </ul>
+</div></section>
+
+<footer>
+  LIPL South-Region Dealer · Demo, POC &amp; MVP Plan · Draft v1.0 · Prepared by Brightmindworks
+</footer>
+
+</body>
+</html>

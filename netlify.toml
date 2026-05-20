@@ -1,0 +1,30 @@
+# Netlify config — no build needed, just publish the folder as-is.
+
+[build]
+  publish = "."
+  command = ""
+
+# Pretty URLs so /demo serves /demo/index.html (Netlify does this by default
+# for directories, but this is explicit and safe).
+[[redirects]]
+  from = "/demo"
+  to = "/demo/"
+  status = 301
+
+[[redirects]]
+  from = "/pitch"
+  to = "/pitch/"
+  status = 301
+
+[[redirects]]
+  from = "/prd"
+  to = "/prd/"
+  status = 301
+
+# Sensible headers for static HTML
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

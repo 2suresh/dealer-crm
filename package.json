@@ -1,0 +1,21 @@
+{
+  "name": "lipl-dealer-crm",
+  "version": "1.2.0",
+  "private": true,
+  "description": "LIPL Karnataka dealer CRM — interactive demo, dealer pitch, and PRD as a self-contained static site.",
+  "author": "Brightmindworks",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "npx --yes serve@latest -l 8080 .",
+    "dev": "npx --yes serve@latest -l 8080 .",
+    "preview": "npx --yes http-server -p 8080 -c-1 ."
+  },
+  "keywords": [
+    "crm",
+    "dealer",
+    "lipl",
+    "excavator",
+    "after-sales",
+    "demo"
+  ]
+}

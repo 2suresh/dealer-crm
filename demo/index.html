@@ -1,0 +1,2732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIPL Dealer CRM — Sales + After-Sales Demo</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<style>
+:root{
+  --ink:#191919; --grey:#5a5a5a; --soft:#7a7a7a; --line:#E6DFD3;
+  --orange:#D97757; --orange-d:#B65B3F; --orange-soft:#FCEFE6;
+  --teal:#3D8C8C; --teal-soft:#DCE7EA; --teal-d:#2A6868;
+  --green:#6E8B3D; --green-soft:#EAEFDC; --green-d:#4D6231;
+  --sand:#C9A66B; --slate:#5B7E91;
+  --cream:#FBF7F1; --bg:#F2EDE6;
+  --shadow: 0 4px 18px rgba(70,40,20,.08);
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; min-height: 100vh; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color:var(--ink); background:var(--bg);
+  font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== Top bar (role switcher) ===== */
+.topbar{
+  position: sticky; top:0; z-index: 50;
+  background: #1d1a17; color: #f3eee6;
+  border-bottom: 3px solid var(--orange);
+  padding: 10px 22px;
+  display:flex; align-items:center; gap: 18px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+.brand{ display:flex; align-items: baseline; gap: 8px; font-weight: 800; font-size: 16px; }
+.brand .lp{ color: var(--orange); }
+.brand .v{ font-size: 11px; color: var(--soft); font-weight: 500; }
+.role-tabs{ display:flex; gap: 4px; margin-left: 14px; }
+.role-tab{
+  background: transparent; border: 1px solid transparent; color: #c9c4bd;
+  padding: 6px 14px; border-radius: 8px; cursor: pointer;
+  font-weight: 600; font-size: 13.5px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.role-tab:hover{ background: rgba(255,255,255,0.06); color: #fff; }
+.role-tab.active{ background: var(--orange); color: #fff; border-color: var(--orange-d); }
+.role-tab .badge{
+  background: rgba(255,255,255,0.18); color: #fff; font-size: 10.5px;
+  padding: 1px 7px; border-radius: 10px; font-weight: 700;
+}
+.role-tab.active .badge{ background: rgba(0,0,0,0.18); }
+.spacer{ flex: 1; }
+.scenario{
+  font-size: 12.5px; color: #c9c4bd;
+}
+.scenario b{ color:#fff; }
+.reset{
+  background: transparent; border: 1px solid #444;
+  color: #d8d3cc; padding: 5px 12px; border-radius: 6px; font-size: 12px;
+  cursor: pointer;
+}
+.reset:hover{ background: rgba(255,255,255,0.05); color:#fff; }
+
+/* ===== Toast notifications ===== */
+.toasts{
+  position: fixed; right: 22px; top: 70px; z-index: 100;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast{
+  background: #fff; border-radius: 10px; padding: 12px 16px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.14);
+  font-size: 13.5px; min-width: 260px;
+  border-left: 4px solid var(--green);
+  animation: slidein .25s ease-out;
+  pointer-events: auto;
+}
+.toast.info{ border-left-color: var(--teal); }
+.toast.warn{ border-left-color: var(--orange); }
+.toast b{ display: block; font-size: 13px; margin-bottom: 1px; }
+.toast small{ color: var(--soft); }
+@keyframes slidein{ from{ transform: translateX(20px); opacity:0; } to{ transform: translateX(0); opacity:1; } }
+
+/* ===== Main stage ===== */
+.stage{
+  max-width: 1180px; margin: 24px auto; padding: 0 22px 60px;
+}
+.view{ display: none; }
+.view.active{ display: block; animation: fadein .2s ease-out; }
+@keyframes fadein{ from{opacity:0;} to{opacity:1;} }
+
+/* ============================
+   SALES REP VIEW (mobile)
+   ============================ */
+.rep-stage{
+  display:grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start;
+}
+.rep-info{
+  background:#fff; border-radius: 14px; padding: 20px; box-shadow: var(--shadow); position: sticky; top: 80px;
+}
+.rep-info h3{ margin: 0 0 4px; font-size: 17px; }
+.rep-info .who{
+  display:flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 10px;
+}
+.rep-info .who .av{
+  width: 38px; height: 38px; border-radius: 50%; background: var(--orange);
+  color: #fff; display:flex; align-items:center; justify-content:center; font-weight:700;
+}
+.rep-info .who .n{ font-weight: 700; font-size: 14px; }
+.rep-info .who .m{ font-size: 12px; color: var(--soft); }
+.rep-info .help{ font-size: 12.5px; color: var(--soft); line-height: 1.5; }
+.rep-info .help b{ color: var(--ink); }
+
+/* Phone frame */
+.phone{
+  width: 320px; background:#1a1a1a; border-radius: 38px; padding: 12px;
+  box-shadow: 0 24px 50px rgba(0,0,0,0.25);
+  margin: 0 auto;
+  position: relative;
+}
+.phone .notch{
+  width: 80px; height: 18px; background:#1a1a1a; margin: -2px auto 6px;
+  border-radius: 0 0 14px 14px; position: relative; z-index: 2;
+}
+.phone .screen{
+  background:#fff; border-radius: 26px; height: 640px;
+  overflow:hidden; display:flex; flex-direction: column;
+}
+.statusbar{
+  display:flex; justify-content: space-between; padding: 6px 18px;
+  font-size:11px; color: #111; font-weight: 600;
+}
+.app-header{
+  padding: 12px 18px 10px; background: var(--orange); color: #fff;
+  font-weight:800; font-size: 16px;
+  display:flex; justify-content: space-between; align-items: center;
+}
+.app-header small{ font-weight:600; font-size:12px; opacity:.9; }
+.app-body{
+  padding: 14px 16px 80px; flex:1; overflow: auto; font-size: 13.5px;
+}
+.app-body::-webkit-scrollbar{ width: 6px; }
+.app-body::-webkit-scrollbar-thumb{ background: #ddd; border-radius: 3px; }
+.tabbar{
+  position: absolute; bottom: 12px; left: 12px; right: 12px;
+  background:#fff; border-radius: 0 0 26px 26px; display:flex;
+  border-top: 1px solid #eee; padding: 8px;
+}
+.tabbar .tb{
+  flex: 1; text-align:center; font-size: 11px; color: var(--soft);
+  padding: 6px; cursor: pointer; border-radius: 8px;
+}
+.tabbar .tb.active{ color: var(--orange); font-weight: 700; }
+.tabbar .tb .ico{ font-size: 18px; display: block; }
+
+/* Lead card (mobile) */
+.lead-card{
+  background:#fff; border: 1px solid #eee; border-radius: 12px;
+  padding: 12px; margin-bottom: 10px; cursor: pointer;
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.lead-card:hover{ transform: translateY(-1px); border-color: var(--orange); box-shadow: var(--shadow); }
+.lead-card .n{ font-weight: 700; font-size: 13.5px; }
+.lead-card .m{ color: var(--soft); font-size: 11.5px; margin-top: 2px; }
+.lead-card .tags{ display:flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+.tag{
+  display:inline-block; background: var(--orange-soft); color: var(--orange-d);
+  padding:2px 8px; border-radius: 10px; font-size: 10.5px; font-weight: 700;
+}
+.tag.g{ background: var(--green-soft); color: var(--green-d); }
+.tag.t{ background: var(--teal-soft); color: var(--teal-d); }
+.tag.r{ background: #fde6e0; color: #a83a1a; }
+.tag.s{ background: #efe9d8; color: #756436; }
+.empty{
+  text-align: center; padding: 30px 20px; color: var(--soft); font-size: 12.5px;
+}
+.empty .big{ font-size: 38px; opacity: .25; }
+
+/* Mobile form */
+.field{
+  font-size: 12px; color: var(--grey); margin-top: 10px;
+}
+.field input, .field select{
+  display:block; width: 100%; color: var(--ink); border: 1px solid #ddd;
+  border-radius: 8px; padding: 9px 10px; background:#fff; margin-top: 4px;
+  font-size: 13.5px; font-family: inherit;
+}
+.field input:focus, .field select:focus{ outline: 2px solid var(--orange-soft); border-color: var(--orange); }
+.field .req{ color: var(--orange-d); }
+.bigbtn{
+  display:block; width: 100%; text-align:center; background: var(--orange); color:#fff;
+  border:none; padding: 13px; border-radius: 12px; font-weight: 800; margin-top: 18px;
+  font-size: 14px; cursor: pointer;
+}
+.bigbtn:hover{ background: var(--orange-d); }
+.bigbtn.g{ background: var(--green); }
+.bigbtn.g:hover{ background: var(--green-d); }
+.bigbtn.ghost{ background: #fff; color: var(--ink); border: 1px solid #ddd; }
+
+.success-screen{ text-align: center; padding: 36px 20px; }
+.success-icon{
+  width: 72px; height: 72px; background: var(--green); border-radius: 50%;
+  margin: 12px auto; display:flex; align-items:center; justify-content:center;
+  color: #fff; font-size: 38px; font-weight: 800;
+  animation: pop .35s ease-out;
+}
+@keyframes pop{ 0%{transform: scale(0);} 80%{transform: scale(1.12);} 100%{transform: scale(1);} }
+
+/* notif feed */
+.notif{
+  background: #fff; border-left: 3px solid var(--orange); border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 8px; font-size: 12.5px;
+}
+.notif.g{ border-left-color: var(--green); }
+.notif.r{ border-left-color: #c0533a; }
+.notif b{ display:block; font-size: 13px; margin-bottom: 2px; }
+.notif small{ color: var(--soft); }
+
+/* Lead detail bottom sheet (mobile) */
+.detail-card{
+  background:#fff; border-radius: 12px; padding: 14px; border: 1px solid #eee;
+}
+.detail-card h4{ margin: 4px 0 6px; font-size: 14px; }
+.detail-card dl{ display:grid; grid-template-columns: 110px 1fr; row-gap: 4px; font-size: 12.5px; margin: 0; }
+.detail-card dt{ color: var(--soft); }
+.detail-card dd{ margin: 0; }
+
+/* ============================
+   BACK OFFICE VIEW (web)
+   ============================ */
+.browser{
+  background:#fff; border-radius: 14px; margin: 0; box-shadow: var(--shadow); overflow: hidden;
+  border: 1px solid #e5e5e5;
+}
+.browser .chrome{
+  background:#efeae3; padding: 8px 14px; display:flex; align-items:center; gap: 8px;
+  border-bottom: 1px solid #e0d8cc;
+}
+.dots{ display:flex; gap:5px; }
+.dots span{ width:11px; height:11px; border-radius:50%; background:#d05050; }
+.dots span:nth-child(2){ background:#e8b13a; }
+.dots span:nth-child(3){ background:#54b65b; }
+.urlbar{
+  flex:1; background:#fff; border-radius: 6px; padding: 4px 10px; font-size: 12px;
+  color: var(--soft); border: 1px solid #e0d8cc;
+}
+.app{
+  display:grid; grid-template-columns: 200px 1fr; min-height: 640px;
+}
+.nav{
+  background: #1f1d1b; color: #d8d8d8; padding: 18px 14px; font-size: 13px;
+}
+.nav .brand{ color: var(--orange); font-weight: 800; margin-bottom: 18px; font-size: 15px; }
+.nav .item{
+  padding: 8px 10px; border-radius: 6px; margin-bottom: 3px;
+  display:flex; gap:8px; align-items: center; cursor: pointer;
+  justify-content: space-between;
+}
+.nav .item:hover{ background: rgba(255,255,255,0.06); color: #fff; }
+.nav .item.active{ background: rgba(217,119,87,.20); color: #fff; }
+.nav .item .badge{
+  background: var(--orange); color: #fff; font-size: 10.5px; padding: 1px 7px;
+  border-radius: 10px; font-weight: 700;
+}
+.main{ padding: 22px 26px; background: #fbfaf8; }
+.main h5{ font-size: 20px; margin: 0 0 4px; font-weight: 800; }
+.top{
+  display:flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.top .sub{ font-size: 13px; color: var(--soft); }
+.stat-row{
+  display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px;
+}
+.stat{
+  background:#fff; border:1px solid #eee; padding: 14px; border-radius: 10px;
+  transition: transform .12s, border-color .12s;
+}
+.stat:hover{ transform: translateY(-1px); border-color: var(--orange-soft); }
+.stat .vv{ font-size: 24px; font-weight: 800; }
+.stat .ll{ font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+.stat.attn{ border-color: var(--orange); }
+.stat.attn .vv{ color: var(--orange-d); }
+
+.queue .row{
+  background:#fff; border:1px solid #eee; border-radius: 10px; padding: 14px 16px; margin-bottom: 8px;
+  display:grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;
+  cursor: pointer; transition: border-color .12s, box-shadow .12s;
+}
+.queue .row:hover{ border-color: var(--orange); box-shadow: var(--shadow); }
+.queue .row .who{ font-weight: 700; font-size: 14px; }
+.queue .row .meta{ font-size: 12px; color: var(--soft); margin-top: 2px; }
+.queue .row .tags{ display:flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.queue .row .age{ font-size: 12px; color: var(--soft); white-space: nowrap; }
+.btns-row{ display:flex; gap: 6px; }
+.bbtn{
+  background: var(--green); color: #fff; border: none; padding: 8px 14px; border-radius: 8px;
+  font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit;
+}
+.bbtn:hover{ background: var(--green-d); }
+.bbtn.ret{ background: #fff; color: var(--orange-d); border: 1px solid var(--orange); }
+.bbtn.ret:hover{ background: var(--orange-soft); }
+.bbtn.s{ background: var(--teal); }
+.bbtn.s:hover{ background: var(--teal-d); }
+
+/* Modal */
+.modal-back{
+  position: fixed; inset:0; background: rgba(0,0,0,0.45); z-index: 200;
+  display: none; align-items: center; justify-content: center;
+  padding: 22px;
+}
+.modal-back.open{ display: flex; animation: fadein .15s ease-out; }
+.modal{
+  background:#fff; border-radius: 14px; width: 100%; max-width: 720px;
+  padding: 26px 28px; max-height: 90vh; overflow:auto;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+.modal h3{ margin: 0 0 6px; font-size: 20px; }
+.modal .close{
+  float: right; background:none; border:none; font-size: 22px;
+  color: var(--soft); cursor: pointer; line-height: 1;
+}
+.modal h4{ font-size: 13px; margin: 18px 0 6px; color: var(--orange-d); text-transform: uppercase; letter-spacing: .06em; }
+.detail{ display:grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-top: 8px; }
+.detail .pane{ background:#fbfaf8; border: 1px solid #eee; padding: 14px; border-radius: 10px; }
+.detail dl{ display:grid; grid-template-columns: 130px 1fr; row-gap: 6px; font-size: 13.5px; margin: 0; }
+.detail dt{ color: var(--soft); }
+.detail dd{ margin: 0; }
+.actions{ display:flex; gap: 8px; margin-top: 22px; justify-content:flex-end; flex-wrap: wrap; }
+.timeline{ list-style: none; padding: 0; margin: 8px 0 0; }
+.timeline li{
+  position: relative; padding: 6px 0 6px 18px; border-left: 2px solid var(--line);
+  font-size: 13px;
+}
+.timeline li:before{
+  content: ""; width: 8px; height: 8px; background: var(--orange); border-radius: 50%;
+  position: absolute; left: -5px; top: 11px;
+}
+.timeline small{ color: var(--soft); display:block; margin-top: 1px; }
+.return-input{
+  width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px;
+  font-family: inherit; font-size: 13px; margin-top: 8px;
+}
+
+/* ============================
+   DASHBOARD VIEW
+   ============================ */
+.dash-kpis{
+  display:grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0 0 18px;
+}
+.dash-kpi{
+  background:#fff; border-radius: 14px; padding: 18px;
+  border-top: 4px solid var(--orange); box-shadow: var(--shadow);
+}
+.dash-kpi .v{ font-size: 30px; font-weight: 800; letter-spacing:-0.02em; }
+.dash-kpi .l{ font-size: 12px; color: var(--soft); text-transform: uppercase; letter-spacing:.06em; margin-top: 4px; font-weight:600; }
+.dash-kpi .d{ font-size: 12px; color: var(--green-d); margin-top: 6px; }
+.dash-kpi.tw{ border-top-color: var(--teal); }
+.dash-kpi.gw{ border-top-color: var(--green); }
+.dash-kpi.sw{ border-top-color: var(--sand); }
+
+.funnel-bar{
+  display:flex; align-items: center; font-size: 12.5px; margin: 6px 0;
+}
+.funnel-bar .lbl{ width: 130px; color: var(--ink); font-weight: 600; }
+.funnel-bar .bar{
+  height: 22px; background: var(--teal); border-radius: 4px; transition: width .35s ease-out;
+}
+.funnel-bar.dep .bar{ background: var(--orange); }
+.funnel-bar.lost .bar{ background: #9C6B5C; }
+.funnel-bar .cnt{ margin-left: 8px; font-weight: 700; }
+
+.recent{ background:#fff; border-radius: 12px; padding: 16px 18px; border: 1px solid #eee; }
+.recent h6{ margin: 0 0 8px; font-size: 13px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em; }
+.recent .row{ padding: 8px 0; border-bottom: 1px solid #f3f0ea; font-size: 13px; display:flex; gap: 10px; }
+.recent .row:last-child{ border-bottom: none; }
+.recent .row .when{ width: 70px; color: var(--soft); font-size: 12px; }
+.recent .row .who{ color: var(--orange-d); font-weight: 600; }
+.dash-grid{ display:grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+
+/* ============================
+   GOOGLE SHEET VIEW
+   ============================ */
+.sheet-frame{
+  background:#fff; border-radius: 8px; border: 1px solid #d6d2cb; overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.sheet-bar{
+  background:#fff; padding: 8px 14px; border-bottom: 1px solid #e8e2d8;
+  display:flex; align-items:center; gap: 12px;
+}
+.sheet-bar .gicon{
+  width: 24px; height: 24px; border-radius: 5px;
+  background: #0F9D58; color: #fff; font-weight: 800;
+  display:flex; align-items:center; justify-content:center; font-size: 13px;
+}
+.sheet-bar .ttl{ font-weight: 700; font-size: 14px; }
+.sheet-bar .sub{ font-size: 12px; color: var(--soft); }
+.sheet-toolbar{
+  background: #f9f8f4; padding: 4px 14px; border-bottom: 1px solid #e8e2d8;
+  font-size: 11.5px; color: var(--soft);
+  display:flex; gap: 14px;
+}
+.sheet-grid-wrap{
+  overflow-x: auto; max-height: 560px; overflow-y: auto;
+}
+table.sheet{
+  border-collapse: collapse; width: 100%; min-width: 1400px; font-size: 12px;
+}
+table.sheet th, table.sheet td{
+  border: 1px solid #e0dcd2; padding: 5px 8px;
+  white-space: nowrap; text-overflow: ellipsis;
+}
+table.sheet th{
+  background: #f4f0e8; font-weight: 700; color: var(--ink);
+  position: sticky; top: 0; z-index: 2;
+}
+table.sheet th.oem{ background: #DCE7EA; color: var(--teal-d); }
+table.sheet th.row-h{ background: #efe9dd; min-width: 36px; text-align: center; }
+table.sheet td.oem{ background: #f0f6f6; }
+table.sheet td.row-h{ background: #f4f0e8; font-weight: 700; color: var(--soft); text-align: center; }
+table.sheet tr.new td{ background: #fff7e0 !important; animation: blink 1.4s ease-out 3; }
+@keyframes blink{ 0%, 50%, 100%{ background: #fff7e0; } 25%, 75%{ background: #ffe9a0; } }
+.sheet-legend{ padding: 10px 14px; background: #fdfcf9; font-size: 12px; border-top: 1px solid #e8e2d8; display:flex; gap: 14px; flex-wrap: wrap; }
+.lg-dot{ width:10px; height:10px; border-radius:2px; display:inline-block; margin-right: 5px; }
+
+/* OEM simulation panel */
+.oem-panel{
+  background: var(--teal-soft); border-radius: 14px; padding: 22px;
+  margin-top: 18px; border-left: 4px solid var(--teal);
+}
+.oem-panel h3{ margin: 0 0 6px; color: var(--teal-d); }
+.oem-panel p{ font-size: 13px; color: var(--ink); margin: 0 0 10px; }
+.oem-form{ display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: end; }
+.oem-form label{ font-size: 12px; color: var(--soft); display:block; margin-bottom: 3px; }
+.oem-form select, .oem-form input{
+  width: 100%; padding: 8px 10px; border: 1px solid #cbd5d5; border-radius: 8px;
+  font-family: inherit; font-size: 13px; background: #fff;
+}
+.oem-form button{
+  background: var(--teal); color: #fff; border: none; padding: 9px 16px;
+  border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
+  font-family: inherit;
+}
+.oem-form button:hover{ background: var(--teal-d); }
+
+/* Sync widget */
+.sync-widget{
+  background: #fff; padding: 14px 18px; border-radius: 12px; box-shadow: var(--shadow);
+  margin-bottom: 16px; border-left: 4px solid var(--green);
+  display: grid; grid-template-columns: auto 1fr auto auto auto auto auto auto;
+  gap: 6px 18px; font-size: 13px; align-items: center;
+}
+.sync-widget .pulse{
+  width: 10px; height:10px; border-radius:50%; background: var(--green);
+  box-shadow: 0 0 0 0 rgba(110,139,61,.6); animation: pulse 1.8s infinite;
+}
+@keyframes pulse{
+  0%{ box-shadow: 0 0 0 0 rgba(110,139,61,.6); }
+  70%{ box-shadow: 0 0 0 10px rgba(110,139,61,0); }
+  100%{ box-shadow: 0 0 0 0 rgba(110,139,61,0); }
+}
+.sync-widget b{ color: var(--green-d); font-weight: 800; }
+
+/* Intro card */
+.intro{
+  background: linear-gradient(180deg, #FCEFE6 0%, #FBF7F1 100%);
+  border-radius: 18px; padding: 26px 30px; margin-bottom: 22px;
+  border: 1px solid var(--line);
+}
+.intro h2{ font-size: 24px; margin: 0 0 6px; }
+.intro p{ margin: 4px 0; color: var(--grey); font-size: 14px; }
+.intro .try{
+  margin-top: 12px; display:flex; gap: 10px; flex-wrap: wrap;
+}
+.intro .try .step{
+  background: #fff; padding: 8px 14px; border-radius: 20px; font-size: 12.5px;
+  border: 1px solid var(--line); display: flex; align-items: center; gap: 6px;
+}
+.intro .try .step b{ color: var(--orange); }
+
+@media (max-width: 880px){
+  .rep-stage{ grid-template-columns: 1fr; }
+  .rep-info{ position: static; }
+  .stat-row, .dash-kpis{ grid-template-columns: repeat(2, 1fr); }
+  .app{ grid-template-columns: 1fr; }
+  .nav{ display: none; }
+  .detail{ grid-template-columns: 1fr; }
+  .role-tabs{ flex-wrap: wrap; }
+}
+
+/* ============================
+   AFTER-SALES STYLES
+   ============================ */
+/* Service request cards (back office) */
+.sr-row{
+  background:#fff; border:1px solid #eee; border-radius: 10px; padding: 14px 16px;
+  margin-bottom: 8px; display:grid; grid-template-columns: 1fr auto auto; gap: 14px;
+  align-items: center; cursor: pointer; transition: border-color .12s, box-shadow .12s;
+}
+.sr-row:hover{ border-color: var(--teal); box-shadow: var(--shadow); }
+.sr-row .who{ font-weight: 700; font-size: 14px; }
+.sr-row .desc{ font-size: 12.5px; color: var(--ink); margin-top: 4px; }
+.sr-row .meta{ font-size: 11.5px; color: var(--soft); margin-top: 4px; }
+.sev{ display:inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10.5px; font-weight: 700; }
+.sev.h{ background:#fde6e0; color:#a83a1a; }
+.sev.m{ background: var(--orange-soft); color: var(--orange-d); }
+.sev.l{ background: var(--green-soft); color: var(--green-d); }
+
+/* Spares grid */
+.spares-grid{
+  display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+}
+.spare-card{
+  background:#fff; border:1px solid #eee; border-radius: 10px; padding: 14px;
+  position: relative;
+}
+.spare-card.low{ border-color: #c0533a; }
+.spare-card.out{ border-color: #c0533a; background: #fef5f3; }
+.spare-card .sku{ font-size: 11.5px; color: var(--soft); font-weight: 600; letter-spacing: .04em; }
+.spare-card .name{ font-weight: 700; font-size: 13.5px; margin: 2px 0 8px; }
+.spare-card .stock{ font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.spare-card .stock small{ font-size: 12px; font-weight: 600; color: var(--soft); }
+.spare-card .meta{ font-size: 12px; color: var(--soft); margin-top: 6px; }
+.spare-card .flag{
+  position: absolute; top: 10px; right: 10px; font-size: 10.5px; font-weight: 700;
+  background:#c0533a; color: #fff; padding: 2px 8px; border-radius: 10px;
+}
+.spare-card.low .flag{ background: var(--orange); }
+
+/* Service Engineer mobile screens */
+.sr-card{
+  background: #fff; border: 1px solid #eee; border-radius: 12px;
+  padding: 12px; margin-bottom: 10px; cursor: pointer;
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.sr-card:hover{ transform: translateY(-1px); border-color: var(--teal); box-shadow: var(--shadow); }
+.sr-card .top{ display:flex; justify-content: space-between; align-items: start; gap: 6px; }
+.sr-card .ttl{ font-weight: 700; font-size: 13px; }
+.sr-card .sub{ font-size: 11.5px; color: var(--soft); margin-top: 2px; }
+.sr-card .desc{ font-size: 12px; color: var(--ink); margin-top: 6px; }
+.sr-card .tags{ display:flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+
+/* Job detail (mobile) */
+.job-detail{ font-size: 13px; }
+.job-detail .panel{
+  background:#fbfaf8; border:1px solid #eee; border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 10px;
+}
+.job-detail .panel h6{ margin: 0 0 6px; font-size: 11.5px; color: var(--orange-d); text-transform: uppercase; letter-spacing: .06em; }
+.parts-list{ list-style: none; padding: 0; margin: 0; }
+.parts-list li{
+  display:flex; justify-content: space-between; padding: 6px 0;
+  border-bottom: 1px dashed #eee; font-size: 12.5px;
+}
+.parts-list li:last-child{ border-bottom: none; }
+.parts-list li .pname{ flex: 1; }
+.parts-list li .qty{
+  background: var(--teal-soft); color: var(--teal-d);
+  padding: 1px 8px; border-radius: 10px; font-weight: 700; font-size: 11px;
+}
+.sigbox{
+  background:#fff; border: 1px dashed #ccc; border-radius: 8px;
+  text-align: center; padding: 20px; color: var(--soft); font-size: 12.5px;
+}
+.sigbox.signed{
+  background: var(--green-soft); border-color: var(--green); color: var(--green-d);
+}
+
+/* Service KPI strip in dashboard */
+.svc-kpi{
+  background:#fff; border-radius: 14px; padding: 18px;
+  border-top: 4px solid var(--teal); box-shadow: var(--shadow);
+}
+.svc-kpi .v{ font-size: 30px; font-weight: 800; letter-spacing:-0.02em; }
+.svc-kpi .l{ font-size: 12px; color: var(--soft); text-transform: uppercase; letter-spacing:.06em; margin-top: 4px; font-weight:600; }
+.svc-kpi .d{ font-size: 12px; color: var(--teal-d); margin-top: 6px; }
+
+/* Tally frame */
+.tally-frame{
+  background: #fff; border-radius: 8px; border: 1px solid #d6d2cb;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+.tally-top{
+  background: #16395A; color:#fff; padding: 12px 16px;
+  display:flex; align-items:center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+}
+.tally-brand{ display:flex; align-items: center; gap: 12px; }
+.tbox{
+  width: 32px; height: 32px; border-radius: 6px;
+  background: #fff; color: #16395A; display:flex; align-items:center; justify-content:center;
+  font-weight: 900; font-size: 18px;
+}
+.tally-brand .sm{ font-size: 11px; opacity: .8; margin-top: 2px; }
+.tally-menu{ display: flex; gap: 4px; }
+.tm-tab{
+  background: rgba(255,255,255,0.06); color: #d8e0e8; padding: 6px 14px;
+  border-radius: 6px; font-size: 12.5px; cursor: pointer; font-weight: 600;
+}
+.tm-tab:hover{ background: rgba(255,255,255,0.12); color: #fff; }
+.tm-tab.active{ background: #fff; color: #16395A; }
+.tally-body{ padding: 18px; }
+table.tally-tbl{ border-collapse: collapse; width: 100%; font-size: 12.5px; background: #fff; }
+table.tally-tbl th, table.tally-tbl td{
+  border: 1px solid #e0dcd2; padding: 7px 10px; text-align: left;
+}
+table.tally-tbl th{ background: #f2eee5; color: #16395A; font-weight: 700; }
+table.tally-tbl tr.new td{ background: #fff7e0; animation: blink 1.4s ease-out 3; }
+table.tally-tbl td.num{ text-align: right; font-variant-numeric: tabular-nums; }
+.tally-empty{ text-align: center; padding: 40px; color: var(--soft); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="brand"><span class="lp">LIPL</span> CRM <span class="v">demo</span></div>
+  <div class="role-tabs" id="roleTabs">
+    <button class="role-tab active" data-role="rep">📱 Rep <span class="badge" id="repCount">0</span></button>
+    <button class="role-tab" data-role="svc">🚐 Service Eng <span class="badge" id="svcCount">0</span></button>
+    <button class="role-tab" data-role="bo">🖥️ Back Office <span class="badge" id="pendingCount">0</span></button>
+    <button class="role-tab" data-role="principal">📊 Principal</button>
+    <button class="role-tab" data-role="sheet">🗂️ Sheet</button>
+    <button class="role-tab" data-role="tally">📒 Tally</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="scenario">Mock data · Sales <b>+</b> After-Sales lifecycle</div>
+  <button class="reset" onclick="resetDemo()">↻ Reset demo</button>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="stage">
+<div style="background:#FFF7E0; border-left:4px solid #C9A66B; padding:10px 16px; font-size:13px; color:#7A4A3A; margin: 10px 0 18px; border-radius: 0 8px 8px 0;"><b>📌 Illustrative data:</b> All numbers, customer names, model codes, territory codes and financier names below are fictional, used for demonstration only. They are not the dealer's actual data.</div>
+
+
+  <!-- ====== SALES REP VIEW ====== -->
+  <div class="view active" id="view-rep">
+    <div class="intro">
+      <h2>You are <b>Vinod K.</b> — sales rep, Zone-S1 📱</h2>
+      <p>This is the mobile app reps use in the field. Try creating a lead — it'll go to the back office for approval.</p>
+      <div class="try">
+        <div class="step"><b>Try this →</b></div>
+        <div class="step">1. Tap <b>+ New</b></div>
+        <div class="step">2. Fill the form &amp; submit</div>
+        <div class="step">3. Switch to <b>Back Office</b> tab above</div>
+      </div>
+    </div>
+
+    <div class="rep-stage">
+      <div class="rep-info">
+        <h3>Field user view</h3>
+        <div class="who">
+          <div class="av">VK</div>
+          <div><div class="n">Vinod Kumar</div><div class="m">Sales Rep · Zone-S1</div></div>
+        </div>
+        <div class="help">
+          <p><b>Home</b> — your leads at a glance.</p>
+          <p><b>+ New</b> — quick lead form. Required fields are starred. The system enforces a follow-up date and a source — those gaps you saw in the audit go away.</p>
+          <p><b>🔔 Bell</b> — see when back office approves or returns your leads.</p>
+          <p style="margin-top: 14px; font-size: 12px;">All data here is simulated in your browser. No server.</p>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+          <div class="app-header"><span id="repTitle">My Leads</span><small id="repSubtitle">—</small></div>
+          <div class="app-body" id="repBody"></div>
+          <div class="tabbar">
+            <div class="tb active" data-tab="home" onclick="repTab('home')"><span class="ico">🏠</span>Home</div>
+            <div class="tb" data-tab="new" onclick="repTab('new')"><span class="ico">＋</span>New</div>
+            <div class="tb" data-tab="notif" onclick="repTab('notif')"><span class="ico">🔔</span>Alerts <span id="repNotifBadge" style="display:none; background: var(--orange); color: #fff; font-size:9px; padding:1px 5px; border-radius:8px; margin-left: 2px;">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== BACK OFFICE VIEW ====== -->
+  <div class="view" id="view-bo">
+    <div class="intro">
+      <h2>You are <b>Priya R.</b> — back office, south-region dealer 🖥️</h2>
+      <p>Replaces the spreadsheet transcription job. Approve incoming leads, advance the pipeline, push everything to the Google Sheet automatically.</p>
+      <div class="try">
+        <div class="step"><b>Try this →</b></div>
+        <div class="step">Click any pending lead</div>
+        <div class="step">Hit <b>Approve</b> or <b>Return</b></div>
+        <div class="step">Then check the <b>Google Sheet</b> tab</div>
+      </div>
+    </div>
+
+    <div class="sync-widget">
+      <span class="pulse"></span><span>Google Sheet sync — <b>healthy</b></span>
+      <span>Last push <b id="lastPush">just now</b></span>
+      <span>Last pull <b id="lastPull">1m 04s ago</b></span>
+      <span>Today <b><span id="pushedToday">0</span> pushed</b></span>
+      <span><b><span id="pulledToday">0</span> pulled</b></span>
+      <span><b style="color: var(--orange-d)">0 conflicts</b></span>
+    </div>
+
+    <div class="browser">
+      <div class="chrome">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="urlbar">crm.lipl-dealer.in / leads / approvals</div>
+      </div>
+      <div class="app">
+        <div class="nav">
+          <div class="brand">LIPL CRM</div>
+          <div class="item" onclick="boNav('dash')"><span>📊 Dashboard</span></div>
+          <div class="item active" onclick="boNav('approvals')"><span>✓ Lead Approvals</span><span class="badge" id="navPending">0</span></div>
+          <div class="item" onclick="boNav('pipeline')"><span>📋 Pipeline</span></div>
+          <div class="item" onclick="boNav('service')"><span>🔧 Service Desk</span><span class="badge" id="navSvc">0</span></div>
+          <div class="item" onclick="boNav('spares')"><span>📦 Spares</span><span class="badge" id="navSpares" style="background:#c0533a;">0</span></div>
+          <div class="item" onclick="boNav('quotes')"><span>💬 Quotations</span></div>
+          <div class="item" onclick="boNav('customers')"><span>👤 Customers</span></div>
+          <div class="item" onclick="boNav('reports')"><span>📈 Reports</span></div>
+          <div class="item" onclick="boNav('sync')"><span>🔄 Sync health</span></div>
+          <div class="item" onclick="boNav('admin')"><span>⚙ Admin</span></div>
+        </div>
+        <div class="main" id="boMain">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== DEALER PRINCIPAL VIEW ====== -->
+  <div class="view" id="view-principal">
+    <div class="intro">
+      <h2>You are the <b>Dealer Principal</b> — the boss 📊</h2>
+      <p>One screen, live numbers. Updates as soon as reps create leads and back office approves them. Hover any tile to see what's behind it.</p>
+    </div>
+
+    <div class="dash-kpis" id="dashKpis"></div>
+
+    <div class="dash-grid">
+      <div>
+        <div class="recent" style="margin-bottom: 14px;">
+          <h6>Funnel — open + closed</h6>
+          <div id="funnelBars"></div>
+        </div>
+        <div class="recent">
+          <h6>Territory mix — top 5</h6>
+          <div id="territoryBars"></div>
+        </div>
+      </div>
+      <div class="recent">
+        <h6>Recent activity</h6>
+        <div id="recentActivity"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== GOOGLE SHEET VIEW ====== -->
+  <div class="view" id="view-sheet">
+    <div class="intro">
+      <h2>The Google Sheet — unchanged for the OEM 🗂️</h2>
+      <p>This is the same sheet your OEM (LIPL) edits today. The new system pushes dealer columns here automatically, and pulls OEM updates from here. Try filling an OEM column below — it'll sync back into the CRM in seconds.</p>
+    </div>
+
+    <div class="sheet-frame">
+      <div class="sheet-bar">
+        <div class="gicon">📊</div>
+        <div>
+          <div class="ttl">LIPL Excavator Sales Master File (sample)</div>
+          <div class="sub">Shared with: LIPL OEM team, KA Dealer · Last edit just now</div>
+        </div>
+      </div>
+      <div class="sheet-toolbar">
+        <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Data</span>
+      </div>
+      <div class="sheet-grid-wrap">
+        <table class="sheet" id="sheetTable"></table>
+      </div>
+      <div class="sheet-legend">
+        <span><span class="lg-dot" style="background:#f4f0e8;"></span>Dealer columns (auto-written by CRM)</span>
+        <span><span class="lg-dot" style="background:#f0f6f6;"></span>OEM columns (OEM edits in sheet → CRM pulls)</span>
+        <span><span class="lg-dot" style="background: #ffe9a0;"></span>Just added / updated</span>
+      </div>
+    </div>
+
+    <div class="oem-panel">
+      <h3>👋 Pretend you're the OEM (sales side)</h3>
+      <p>The OEM ASM at LIPL would normally open this sheet and fill order/finance/dispatch columns. Try it: pick a lead and an OEM field, set a value, and click <b>Update sheet</b>. The CRM will pick it up.</p>
+      <div class="oem-form">
+        <div>
+          <label>Lead</label>
+          <select id="oemLeadSel"></select>
+        </div>
+        <div>
+          <label>OEM field</label>
+          <select id="oemFieldSel">
+            <option value="orderNo">Order No (OFM)</option>
+            <option value="financier">Financier</option>
+            <option value="fundingStatus">Funding Status</option>
+            <option value="dispatchStatus">Actual Dispatch Status</option>
+          </select>
+        </div>
+        <div>
+          <label>Value</label>
+          <input type="text" id="oemValueInput" placeholder="e.g. OFM-2026-481" value="">
+        </div>
+        <div>
+          <button onclick="oemUpdate()">Update sheet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== SERVICE ENGINEER VIEW (mobile) ====== -->
+  <div class="view" id="view-svc">
+    <div class="intro">
+      <h2>You are <b>Manjunath S.</b> — service engineer 🚐</h2>
+      <p>Field service tech. See today's jobs, drive to the customer, log parts used, mark complete. Replaces the WhatsApp / phone-call data capture.</p>
+      <div class="try">
+        <div class="step"><b>Try this →</b></div>
+        <div class="step">Open the top job</div>
+        <div class="step">Tap <b>Start</b> then <b>Complete</b></div>
+        <div class="step">Then check the <b>Tally</b> tab</div>
+      </div>
+    </div>
+
+    <div class="rep-stage">
+      <div class="rep-info">
+        <h3>Service engineer view</h3>
+        <div class="who">
+          <div class="av" style="background: var(--teal);">MS</div>
+          <div><div class="n">Manjunath S.</div><div class="m">Service Engineer · south region</div></div>
+        </div>
+        <div class="help">
+          <p><b>Today</b> — scheduled service jobs assigned by the service advisor.</p>
+          <p><b>Job</b> — open a job, see customer + machine + spares pulled, log hours and parts used, capture customer signature, mark complete.</p>
+          <p><b>🔔 Alerts</b> — new jobs assigned, re-schedules, OEM spares received.</p>
+          <p style="margin-top:14px; font-size:12px; color: var(--soft);">Each completed job auto-creates a sales invoice in Tally and deducts spares from inventory.</p>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+          <div class="app-header" style="background: var(--teal);"><span id="svcTitle">Today's Jobs</span><small id="svcSubtitle">—</small></div>
+          <div class="app-body" id="svcBody"></div>
+          <div class="tabbar">
+            <div class="tb active" data-tab="today" onclick="svcTab('today')"><span class="ico">📅</span>Today</div>
+            <div class="tb" data-tab="done" onclick="svcTab('done')"><span class="ico">✓</span>Done</div>
+            <div class="tb" data-tab="notif" onclick="svcTab('notif')"><span class="ico">🔔</span>Alerts <span id="svcNotifBadge" style="display:none; background: var(--orange); color:#fff; font-size:9px; padding:1px 5px; border-radius:8px; margin-left: 2px;">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== TALLY VIEW ====== -->
+  <div class="view" id="view-tally">
+    <div class="intro">
+      <h2>Tally — accounting stays where it is 📒</h2>
+      <p>Your finance team's existing Tally setup keeps running. Every completed service auto-generates a sales invoice and a stock consumption entry. Every OEM spare receipt becomes a purchase voucher.</p>
+    </div>
+
+    <div class="sync-widget" style="border-left-color: #1B5E91;">
+      <span class="pulse" style="background:#1B5E91; box-shadow: 0 0 0 0 rgba(27,94,145,.5);"></span>
+      <span>Tally sync — <b style="color:#1B5E91;">healthy</b></span>
+      <span>Last push <b id="lastTallyPush">—</b></span>
+      <span>Mode <b>ODBC + XML</b></span>
+      <span>Today <b><span id="tallyToday">0</span> entries</b></span>
+      <span><b style="color: var(--orange-d)">0 conflicts</b></span>
+    </div>
+
+    <div class="tally-frame">
+      <div class="tally-top">
+        <div class="tally-brand"><div class="tbox">T</div><div><b>Tally Prime</b><div class="sm">Co: LIPL South-Region Dealer Pvt Ltd</div></div></div>
+        <div class="tally-menu">
+          <span class="tm-tab active" data-tab="sales" onclick="tallyTab('sales')">Sales Vouchers</span>
+          <span class="tm-tab" data-tab="purch" onclick="tallyTab('purch')">Purchase Vouchers</span>
+          <span class="tm-tab" data-tab="stock" onclick="tallyTab('stock')">Stock Journal</span>
+        </div>
+      </div>
+      <div class="tally-body" id="tallyBody"></div>
+    </div>
+
+    <div class="oem-panel" style="background: #E5EEF1; border-left-color: #1B5E91;">
+      <h3 style="color:#1B5E91;">How it works</h3>
+      <p>When the service engineer marks a job <b>Complete</b>, the CRM auto-creates a <b>Sales Voucher</b> in Tally (labour + parts at MRP, GST applied). The spares consumed are written as a <b>Stock Journal</b>. When the back office receives an OEM spare delivery against an open PO, a <b>Purchase Voucher</b> is posted to Tally.</p>
+      <p style="font-size:12.5px; color: var(--soft); margin-top: 6px;">Integration mode: Tally ODBC over LAN, with XML fallback for offline branches. All vouchers are reconcilable against the CRM job ID.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal: lead detail / approve -->
+<div class="modal-back" id="modal">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   State
+   ========================================================= */
+const STORAGE_KEY = "lipl_demo_state_v9";
+
+const TERRITORIES = ["Zone-S1","Zone-S2","Zone-N1","Zone-N2","Zone-S3","Zone-E1","Zone-S4","Zone-S5"];
+const MODELS = ["EX-220","EX-220LC","EX-220LC-X","EX-150","EX-250LR","EX-080","EX-270F","EX-260LC"];
+const SOURCES = ["Field visit","Existing client","Client reference","OEM lead","Digital","Channel partner"];
+const SERVICE_ADVISORS = ["Suresh K.","Ravi M.","Anita P."];
+
+const SEED_LEADS = [
+  // Historical wins — show the system handles existing data
+  { customer: "BlueRock Construction Ltd", contact: "+91 90000-0001", territory: "Zone-S1",
+    model: "EX-220", units: 1, source: "Existing client", probability: 100, status: "deployed",
+    createdBy: "Vinod K.", createdAgo: 95, approvedBy: "Priya R.", approvedAgo: 94,
+    orderNo: "OFM-DEMO-2401", financier: "Demo Bank A", fundingStatus: "Full Payment", dispatchStatus: "Dispatched",
+    sheetSynced: true,
+    activities: [
+      {by: "Vinod K.", type: "Field visit", note: "Customer ready to buy", ago: 95},
+      {by: "Priya R.", type: "Approved", note: "Clean lead", ago: 94},
+      {by: "OEM (LIPL)", type: "Order created", note: "OFM-DEMO-2401", ago: 90},
+      {by: "OEM (LIPL)", type: "Deployed", note: "Machine handed over", ago: 30},
+    ]},
+  { customer: "Cedar Builders Pvt Ltd", contact: "+91 90000-0042", territory: "Zone-S1",
+    model: "EX-220LC", units: 1, source: "Channel partner", probability: 100, status: "deployed",
+    createdBy: "Vinod K.", createdAgo: 70, approvedBy: "Priya R.", approvedAgo: 69,
+    orderNo: "OFM-DEMO-2456", financier: "Demo Bank B", fundingStatus: "DO Received", dispatchStatus: "Dispatched",
+    sheetSynced: true,
+    activities: [
+      {by: "Vinod K.", type: "Phone enquiry", note: "Needs by quarter-end", ago: 70},
+      {by: "Priya R.", type: "Approved", ago: 69},
+      {by: "OEM (LIPL)", type: "Funding approved", ago: 60},
+      {by: "OEM (LIPL)", type: "Deployed", ago: 22},
+    ]},
+  // Deployed third unit to feed service flow
+  { customer: "Alpha Earth Movers", contact: "+91 90000-0117", territory: "Zone-S2",
+    model: "EX-150", units: 1, source: "Existing client", probability: 100, status: "deployed",
+    createdBy: "Vinod K.", createdAgo: 60, approvedBy: "Priya R.", approvedAgo: 59,
+    orderNo: "OFM-DEMO-2502", financier: "Demo Bank A", fundingStatus: "Full Payment", dispatchStatus: "Dispatched",
+    sheetSynced: true,
+    activities: [
+      {by: "Vinod K.", type: "Field visit", ago: 60},
+      {by: "Priya R.", type: "Approved", ago: 59},
+      {by: "OEM (LIPL)", type: "Deployed", ago: 18},
+    ]},
+  // Active engaged lead
+  { customer: "Quartz Quarry Co.", contact: "+91 90000-0233", territory: "Zone-S1",
+    model: "EX-250LR", units: 1, source: "Field visit", probability: 40, status: "engaged",
+    createdBy: "Vinod K.", createdAgo: 3, approvedBy: "Priya R.", approvedAgo: 3,
+    activities: [
+      {by: "Vinod K.", type: "Field visit", note: "Quarry site visit", ago: 3},
+      {by: "Priya R.", type: "Approved", ago: 3},
+    ]},
+  // Pending — gives back office immediate work
+  { customer: "Metro Excavation Services", contact: "+91 90000-0312", territory: "Zone-S1",
+    model: "EX-220LC", units: 1, source: "Field visit", probability: 25, status: "pending",
+    createdBy: "Vinod K.", createdAgo: 0.04, // ~2.5 minutes
+    activities: [
+      {by: "Vinod K.", type: "Lead submitted", note: "Met owner at site", ago: 0.04},
+    ]}
+];
+
+/* Seed data for after-sales */
+const SEED_SPARES = [
+  { sku: "LP-HYD-PUMP-SEAL", name: "Hydraulic pump seal kit",  models: ["EX-220","EX-220LC"], inStock: 12, reorder: 3, unitPrice: 4500 },
+  { sku: "LP-OIL-FILTER",    name: "Engine oil filter",         models: ["EX-220","EX-220LC","EX-150","EX-250LR"], inStock: 28, reorder: 10, unitPrice: 680 },
+  { sku: "LP-HYD-FILTER",    name: "Hydraulic oil filter",      models: ["EX-220","EX-220LC","EX-150","EX-250LR"], inStock: 22, reorder: 8, unitPrice: 1250 },
+  { sku: "LP-AIR-FILTER",    name: "Air filter element",        models: ["EX-220","EX-220LC","EX-150"], inStock: 18, reorder: 6, unitPrice: 890 },
+  { sku: "LP-FAN-BELT",      name: "Cooling fan belt",          models: ["EX-220","EX-150"], inStock: 6, reorder: 4, unitPrice: 1100 },
+  { sku: "LP-TRV-MOTOR-SEAL",name: "Travel motor seal kit",     models: ["EX-220LC","EX-250LR"], inStock: 0, reorder: 2, unitPrice: 18500 },
+  { sku: "LP-BATTERY-12V",   name: "12V heavy-duty battery",    models: ["all"], inStock: 4, reorder: 2, unitPrice: 11500 },
+  { sku: "LP-BOOM-PIN",      name: "Boom cylinder pin & bushing", models: ["EX-220","EX-220LC"], inStock: 8, reorder: 3, unitPrice: 3200 },
+];
+
+const SEED_TALLY = [
+  { id: "TLY-INV-1023", type: "sales",  date_ago: 14, ref: "JOB-SR-2026-0996", party: "Cedar Builders Pvt Ltd",  desc: "AMC service · 5000h", amount: 14250, gst: 18 },
+  { id: "TLY-PUR-0210", type: "purch",  date_ago: 11, ref: "PO-2026-018",      party: "LIPL India",              desc: "Spares restock — 12 SKUs", amount: 86400, gst: 18 },
+  { id: "TLY-INV-1024", type: "sales",  date_ago: 5,  ref: "JOB-SR-2026-1003", party: "Alpha Earth Movers",      desc: "Regular service · 5000h, oil + filters", amount: 12400, gst: 18 },
+  { id: "TLY-STK-0044", type: "stock",  date_ago: 5,  ref: "JOB-SR-2026-1003", party: "—",                       desc: "Consumed: oil filter ×1, air filter ×1, hyd filter ×1, engine oil ×10L", amount: 0, gst: 0 },
+];
+
+function freshState(){
+  const now = Date.now();
+  const leads = SEED_LEADS.map((s, i) => ({
+    id: `LIPL-KA-2026-${String(401+i).padStart(6,'0')}`,
+    sheetRow: 3 + i,
+    customer: s.customer,
+    contact: s.contact,
+    pincode: "",
+    territory: s.territory,
+    model: s.model,
+    units: s.units,
+    source: s.source,
+    probability: s.probability,
+    status: s.status,
+    nextFollowup: addDays(now, 3),
+    createdBy: s.createdBy,
+    createdAt: now - s.createdAgo * 24*60*60*1000,
+    approvedBy: s.approvedBy || null,
+    approvedAt: s.approvedAgo != null ? now - s.approvedAgo * 24*60*60*1000 : null,
+    orderNo: s.orderNo || "",
+    financier: s.financier || "",
+    fundingStatus: s.fundingStatus || "",
+    dispatchStatus: s.dispatchStatus || "",
+    sheetSynced: !!s.sheetSynced,
+    activities: (s.activities||[]).map(a => ({
+      by: a.by, type: a.type, note: a.note || "",
+      at: now - (a.ago||0) * 24*60*60*1000
+    }))
+  }));
+
+  // Build machines from deployed leads
+  const deployed = leads.filter(l => l.status === "deployed");
+  const machines = deployed.map((l, i) => ({
+    id: `MAC-2026-${String(101 + i).padStart(3,'0')}`,
+    leadId: l.id,
+    customer: l.customer,
+    contact: l.contact,
+    territory: l.territory,
+    model: l.model,
+    serialNo: `${l.model}-NL-${22480 + i*7}`,
+    deployedAt: l.approvedAt - (5*24*3600*1000),
+    hoursRun: [8420, 4750, 110][i] || 200,
+    lastServiceAt: [now - 92*86400*1000, now - 178*86400*1000, now - 5*86400*1000][i] || null,
+    nextDueHours: [10000, 5000, 10000][i] || 10000,
+    nextDueDate: [now + 22*86400*1000, now + 8*86400*1000, now + 178*86400*1000][i] || (now + 180*86400*1000),
+    location: ["Site Alpha", "Site Bravo", "Site Charlie"][i] || "Site",
+  }));
+
+  // Spares catalogue
+  const spares = SEED_SPARES.map(s => ({...s}));
+
+  // Open OEM purchase order for the out-of-stock SKU
+  const spareOrders = [{
+    id: "PO-2026-021",
+    raisedAt: now - 3*86400*1000,
+    raisedBy: "Priya R.",
+    status: "open",
+    items: [{ sku: "LP-TRV-MOTOR-SEAL", qty: 2 }],
+    note: "Required for SR-2026-1002 (Cedar Builders)",
+  }];
+
+  // Service requests (one new, one awaiting spares, one completed)
+  const serviceRequests = [
+    {
+      id: "SR-2026-1001",
+      machineId: machines[0]?.id,
+      customer: machines[0]?.customer || "BlueRock Construction Ltd",
+      channel: "Call",
+      raisedAt: now - 32*60*1000,
+      raisedBy: "Customer (call)",
+      description: "Hydraulic pressure dropping during boom lift; slower cycle times since yesterday.",
+      severity: "high",
+      status: "new",
+      activities: [
+        { by: "Back Office", type: "Logged complaint", note: "Customer called at 9:12 AM. Site Alpha.", at: now - 32*60*1000 }
+      ],
+    },
+    {
+      id: "SR-2026-1002",
+      machineId: machines[1]?.id,
+      customer: machines[1]?.customer || "Cedar Builders Pvt Ltd",
+      channel: "WhatsApp",
+      raisedAt: now - 4*86400*1000,
+      raisedBy: "Customer (WhatsApp)",
+      description: "Travel motor noise on left track; intermittent.",
+      severity: "medium",
+      status: "awaiting_spares",
+      assessedBy: "Manjunath S.",
+      assessedAt: now - 3.5*86400*1000,
+      assessment: "Travel motor seal worn — needs replacement. No leak yet but will fail soon.",
+      partsNeeded: [{ sku: "LP-TRV-MOTOR-SEAL", qty: 1 }],
+      spareOrderId: "PO-2026-021",
+      activities: [
+        { by: "Service Advisor", type: "Logged complaint", at: now - 4*86400*1000 },
+        { by: "Manjunath S.",    type: "On-site assessment", note: "Inspected left side; seal worn.", at: now - 3.5*86400*1000 },
+        { by: "Priya R.",        type: "Raised PO to OEM", note: "PO-2026-021 — Travel motor seal kit ×1", at: now - 3*86400*1000 },
+      ],
+    },
+    {
+      id: "SR-2026-1003",
+      machineId: machines[2]?.id,
+      customer: machines[2]?.customer || "Alpha Earth Movers",
+      channel: "Reminder",
+      raisedAt: now - 6*86400*1000,
+      raisedBy: "Auto-reminder (5000h)",
+      description: "Regular service — 5000-hour interval.",
+      severity: "low",
+      status: "invoiced",
+      assessedBy: "Manjunath S.",
+      assessedAt: now - 5.5*86400*1000,
+      assessment: "Standard 5000h service.",
+      partsUsed: [
+        { sku: "LP-OIL-FILTER", qty: 1 },
+        { sku: "LP-AIR-FILTER", qty: 1 },
+        { sku: "LP-HYD-FILTER", qty: 1 },
+      ],
+      scheduledFor: now - 5*86400*1000,
+      assignedTo: "Manjunath S.",
+      completedAt: now - 5*86400*1000,
+      hoursLogged: 4,
+      signature: true,
+      invoiceNo: "TLY-INV-1024",
+      activities: [
+        { by: "System",          type: "Reminder triggered", note: "5000h interval", at: now - 6*86400*1000 },
+        { by: "Customer",        type: "Approved schedule", at: now - 5.5*86400*1000 },
+        { by: "Manjunath S.",    type: "Service started", note: "📍 12.2958°N, 76.6394°E ±12m", geo: { lat: 12.2958, lng: 76.6394, accuracy: 12, label: "Site Charlie" }, at: now - 5*86400*1000 - 4*3600*1000 },
+        { by: "Manjunath S.",    type: "Service completed", note: "Oil + 3 filters changed · 📍 12.2961°N, 76.6395°E ±10m", geo: { lat: 12.2961, lng: 76.6395, accuracy: 10, label: "Site Charlie" }, at: now - 5*86400*1000 },
+        { by: "System",          type: "Invoice created in Tally", note: "TLY-INV-1024 · ₹12,400", at: now - 5*86400*1000 + 60*1000 },
+      ],
+    },
+    // SR-1005 — already assigned to an advisor (shows the new flow output)
+    {
+      id: "SR-2026-1005",
+      machineId: machines[1]?.id,
+      customer: machines[1]?.customer || "Cedar Builders Pvt Ltd",
+      channel: "Call",
+      raisedAt: now - 90*60*1000,
+      raisedBy: "Customer (call)",
+      description: "Cabin AC blowing only warm air. Needs inspection.",
+      severity: "medium",
+      status: "assigned",
+      advisorAssigned: "Ravi M.",
+      advisorAssignedAt: now - 80*60*1000,
+      activities: [
+        { by: "Back Office",  type: "Logged complaint", note: "Customer called at 10:18 AM.", at: now - 90*60*1000 },
+        { by: "Priya R. (Back Office)", type: "Assigned to advisor", note: "Ravi M.", at: now - 80*60*1000 },
+      ],
+    },
+    // SR-1004 — pre-scheduled job so the Service Engineer has work to do on Today
+    {
+      id: "SR-2026-1004",
+      machineId: machines[0]?.id,
+      customer: machines[0]?.customer || "BlueRock Construction Ltd",
+      channel: "Reminder",
+      raisedAt: now - 2*86400*1000,
+      raisedBy: "Auto-reminder (interval)",
+      description: "Scheduled interval service — oil + filters + general health check.",
+      severity: "low",
+      status: "scheduled",
+      assessedBy: "Service Advisor",
+      assessedAt: now - 1.5*86400*1000,
+      assessment: "Standard 8000h service. Oil + filters.",
+      partsNeeded: [
+        { sku: "LP-OIL-FILTER", qty: 1 },
+        { sku: "LP-AIR-FILTER", qty: 1 },
+        { sku: "LP-HYD-FILTER", qty: 1 },
+      ],
+      scheduledFor: now + 2*3600*1000,
+      assignedTo: "Manjunath S.",
+      activities: [
+        { by: "System",          type: "Reminder triggered", note: "Interval service due", at: now - 2*86400*1000 },
+        { by: "Service Advisor", type: "Scheduled", note: "Assigned to Manjunath S.", at: now - 1.5*86400*1000 },
+      ],
+    },
+  ];
+
+  // Service reminders auto-generated from machines
+  const reminders = machines.map(m => ({
+    id: `RMD-${m.id}`,
+    machineId: m.id,
+    dueAt: m.nextDueDate,
+    dueHours: m.nextDueHours,
+    status: (m.nextDueDate - now) < 10*86400*1000 ? "sent" : "pending",
+  }));
+
+  // Tally entries
+  const tally = SEED_TALLY.map(t => ({
+    id: t.id, type: t.type,
+    date: now - t.date_ago*86400*1000,
+    ref: t.ref, party: t.party, desc: t.desc,
+    amount: t.amount, gst: t.gst,
+  }));
+
+  return {
+    role: 'rep',
+    repTab: 'home',
+    svcTab: 'today',
+    boTab: 'approvals',
+    tallyTab: 'sales',
+    openJobId: null,
+    leads,
+    machines,
+    spares,
+    spareOrders,
+    serviceRequests,
+    reminders,
+    tally,
+    notifications: [],
+    nextSeq: 406,
+    nextSrSeq: 1004,
+    nextTallySeq: 1025,
+    pushedToday: leads.filter(l => l.sheetSynced).length,
+    pulledToday: 0,
+    tallyToday: 0,
+    sheetReturnedFor: null,
+  };
+}
+
+let state;
+
+function loadState(){
+  try{
+    const s = localStorage.getItem(STORAGE_KEY);
+    if(s){ return JSON.parse(s); }
+  }catch(e){}
+  return freshState();
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function resetDemo(){
+  if(!confirm("Reset all demo data?")) return;
+  state = freshState();
+  saveState();
+  switchRole('rep');
+  renderAll();
+  toast("Demo reset", "Fresh data loaded.", "info");
+}
+
+function addDays(d, n){ return new Date(d).getTime() + n*24*60*60*1000; }
+function ago(ts){
+  const d = (Date.now() - ts) / 1000;
+  if(d < 60) return Math.round(d) + "s ago";
+  if(d < 3600) return Math.round(d/60) + "m ago";
+  if(d < 86400) return Math.round(d/3600) + "h ago";
+  return Math.round(d/86400) + "d ago";
+}
+function fmtDate(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString("en-GB", {day: "2-digit", month: "short", year: "numeric"});
+}
+
+const GEO_BASES = {
+  "MAC-2026-101": { lat: 12.9716, lng: 77.5946, label: "Site Alpha" },
+  "MAC-2026-102": { lat: 13.0827, lng: 80.2707, label: "Site Bravo" },
+  "MAC-2026-103": { lat: 12.2958, lng: 76.6394, label: "Site Charlie" },
+};
+function mockGPS(machineId){
+  const base = GEO_BASES[machineId] || { lat: 12.97, lng: 77.59, label: "Site" };
+  // small jitter to simulate phone accuracy
+  const dlat = (Math.random()-0.5) * 0.0004;
+  const dlng = (Math.random()-0.5) * 0.0004;
+  return {
+    lat: +(base.lat + dlat).toFixed(4),
+    lng: +(base.lng + dlng).toFixed(4),
+    accuracy: Math.round(6 + Math.random()*18),
+    label: base.label,
+  };
+}
+function fmtGeo(g){
+  if(!g) return "";
+  return `${g.lat.toFixed(4)}°N, ${g.lng.toFixed(4)}°E ±${g.accuracy}m`;
+}
+function mapsLink(g){
+  if(!g) return "#";
+  return `https://www.google.com/maps?q=${g.lat},${g.lng}`;
+}
+
+/* =========================================================
+   Role switcher
+   ========================================================= */
+document.getElementById("roleTabs").addEventListener("click", e => {
+  const t = e.target.closest(".role-tab");
+  if(!t) return;
+  switchRole(t.dataset.role);
+});
+
+function switchRole(role){
+  state.role = role;
+  saveState();
+  document.querySelectorAll(".role-tab").forEach(b => b.classList.toggle("active", b.dataset.role === role));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + role).classList.add("active");
+  renderAll();
+}
+
+/* =========================================================
+   Toast
+   ========================================================= */
+function toast(title, body, type){
+  const div = document.createElement("div");
+  div.className = "toast " + (type || "");
+  div.innerHTML = `<b>${title}</b><small>${body || ""}</small>`;
+  document.getElementById("toasts").appendChild(div);
+  setTimeout(() => {
+    div.style.transition = "opacity .3s, transform .3s";
+    div.style.opacity = "0";
+    div.style.transform = "translateX(20px)";
+    setTimeout(() => div.remove(), 320);
+  }, 3500);
+}
+
+/* =========================================================
+   Sales Rep view
+   ========================================================= */
+function repTab(t){
+  state.repTab = t;
+  document.querySelectorAll("#view-rep .tb").forEach(x => x.classList.toggle("active", x.dataset.tab === t));
+  renderRep();
+}
+
+function renderRep(){
+  const myLeads = state.leads.filter(l => l.createdBy === "Vinod K.");
+  document.getElementById("repCount").textContent = myLeads.length;
+
+  const t = state.repTab;
+  const body = document.getElementById("repBody");
+  const title = document.getElementById("repTitle");
+  const sub = document.getElementById("repSubtitle");
+
+  // notif badge
+  const unread = state.notifications.filter(n => n.for === "rep" && !n.read).length;
+  const badge = document.getElementById("repNotifBadge");
+  badge.style.display = unread > 0 ? "inline-block" : "none";
+  badge.textContent = unread;
+
+  if(t === "home"){
+    title.textContent = "My Leads";
+    sub.textContent = `${myLeads.length} total`;
+    if(myLeads.length === 0){
+      body.innerHTML = `<div class="empty"><div class="big">📭</div>No leads yet — tap <b>+ New</b> to start.</div>`;
+      return;
+    }
+    body.innerHTML = myLeads.slice().sort((a,b)=>b.createdAt-a.createdAt).map(l => repLeadCard(l)).join("");
+  }
+  else if(t === "new"){
+    title.textContent = "New Lead";
+    sub.textContent = "30 seconds";
+    body.innerHTML = `
+      <div class="field">Customer name <span class="req">*</span><input id="f_customer" placeholder="e.g. Pioneer Construction Co."></div>
+      <div class="field">Contact number <span class="req">*</span><input id="f_contact" placeholder="+91 …"></div>
+      <div class="field">Territory <span class="req">*</span>
+        <select id="f_territory">${TERRITORIES.map(t => `<option ${t==='Zone-S1'?'selected':''}>${t}</option>`).join("")}</select></div>
+      <div class="field">Model of interest <span class="req">*</span>
+        <select id="f_model">${MODELS.map(m => `<option>${m}</option>`).join("")}</select></div>
+      <div class="field">Units<input type="number" id="f_units" value="1" min="1"></div>
+      <div class="field">Lead source <span class="req">*</span>
+        <select id="f_source">${SOURCES.map(s => `<option>${s}</option>`).join("")}</select></div>
+      <div class="field">Next follow-up <span class="req">*</span>
+        <input type="date" id="f_followup" value="${new Date(Date.now()+3*24*3600*1000).toISOString().slice(0,10)}"></div>
+      <button class="bigbtn" onclick="submitNewLead()">Submit for approval</button>
+    `;
+  }
+  else if(t === "notif"){
+    title.textContent = "Notifications";
+    sub.textContent = unread + " unread";
+    const ns = state.notifications.filter(n => n.for === "rep").slice().reverse();
+    if(ns.length === 0){
+      body.innerHTML = `<div class="empty"><div class="big">🔔</div>No notifications yet.</div>`;
+      return;
+    }
+    body.innerHTML = ns.map(n => `
+      <div class="notif ${n.type === 'approved' ? 'g' : n.type === 'returned' ? 'r' : ''}">
+        <b>${n.title}</b>
+        <div>${n.body}</div>
+        <small>${ago(n.at)}</small>
+      </div>
+    `).join("");
+    // mark read
+    ns.forEach(n => n.read = true);
+    saveState();
+    setTimeout(updateBadges, 50);
+  }
+}
+
+function repLeadCard(l){
+  const statusTag = ({
+    pending: '<span class="tag s">Pending approval</span>',
+    returned: '<span class="tag r">Returned — fix &amp; resubmit</span>',
+    engaged: '<span class="tag t">Engaged</span>',
+    qualified: '<span class="tag t">Qualified</span>',
+    proposal: '<span class="tag t">Proposal sent</span>',
+    order: '<span class="tag g">Order</span>',
+    deployed: '<span class="tag g">Deployed</span>',
+    lost: '<span class="tag r">Lost</span>',
+  })[l.status] || '';
+  return `
+    <div class="lead-card" onclick="openLeadDetail('${l.id}', 'rep')">
+      <div class="n">${l.customer}</div>
+      <div class="m">${l.model} · ${l.territory} · ${l.units || 1} unit</div>
+      <div class="tags">${statusTag}<span class="tag">Source: ${l.source||'—'}</span></div>
+    </div>
+  `;
+}
+
+function submitNewLead(){
+  const customer = document.getElementById("f_customer").value.trim();
+  const contact = document.getElementById("f_contact").value.trim();
+  if(!customer || !contact){ alert("Customer and contact are required"); return; }
+  const territory = document.getElementById("f_territory").value;
+  const model = document.getElementById("f_model").value;
+  const units = +document.getElementById("f_units").value || 1;
+  const source = document.getElementById("f_source").value;
+  const followup = document.getElementById("f_followup").value;
+  const id = `LIPL-KA-2026-${String(++state.nextSeq).padStart(6,'0')}`;
+  const now = Date.now();
+  const lead = {
+    id, customer, contact, territory, model, units, source,
+    probability: 25, status: "pending", nextFollowup: new Date(followup).getTime(),
+    createdBy: "Vinod K.", createdAt: now,
+    approvedBy: null, approvedAt: null,
+    orderNo: "", financier: "", fundingStatus: "", dispatchStatus: "",
+    sheetSynced: false,
+    sheetRow: 3 + state.leads.length,
+    activities: [{by: "Vinod K.", type: "Lead submitted", note: "via mobile app", at: now}]
+  };
+  state.leads.push(lead);
+  state.notifications.push({for: "bo", title: `New lead from Vinod K.`, body: `${customer} · ${model}`, at: now, type: "new", read: false});
+  saveState();
+
+  // Show success screen
+  document.getElementById("repBody").innerHTML = `
+    <div class="success-screen">
+      <div class="success-icon">✓</div>
+      <div style="font-weight: 800; font-size: 16px; margin-bottom: 6px;">Sent for approval</div>
+      <div style="font-size: 13px; color: var(--soft);">${customer} · ${model}<br>Lead ID: <b>${id}</b></div>
+      <div style="font-size: 12.5px; color: var(--soft); margin-top: 18px;">
+        Back office will review.<br>You'll get a notification when it's approved.
+      </div>
+      <button class="bigbtn ghost" onclick="repTab('home')">View my leads</button>
+    </div>
+  `;
+  toast("Lead submitted", `${customer} → back office for approval`, "info");
+  updateBadges();
+}
+
+/* =========================================================
+   Back office view
+   ========================================================= */
+function boNav(t){
+  state.boTab = t;
+  document.querySelectorAll("#view-bo .nav .item").forEach(x => x.classList.remove("active"));
+  const activeIdx = ["dash","approvals","pipeline","service","spares","quotes","customers","reports","sync","admin"].indexOf(t);
+  if(activeIdx >= 0) document.querySelectorAll("#view-bo .nav .item")[activeIdx].classList.add("active");
+  renderBo();
+}
+
+function renderBo(){
+  const main = document.getElementById("boMain");
+  const t = state.boTab || "approvals";
+  if(t === "approvals") return renderBoApprovals(main);
+  if(t === "pipeline") return renderBoPipeline(main);
+  if(t === "service") return renderBoServiceDesk(main);
+  if(t === "spares") return renderBoSpares(main);
+  if(t === "sync") return renderBoSync(main);
+  if(t === "dash"){ switchRole("principal"); return; }
+  // Placeholder for others
+  const titles = { quotes: "Quotations", customers: "Customers", reports: "Reports", admin: "Admin" };
+  main.innerHTML = `
+    <div class="top"><div><h5>${titles[t]||t}</h5><div class="sub">Available in MVP</div></div></div>
+    <div class="empty" style="padding: 60px 20px;">
+      <div style="font-size: 38px; opacity: .25;">🧱</div>
+      Deferred to MVP — outside POC scope.
+    </div>`;
+}
+
+function renderBoApprovals(main){
+  const pending = state.leads.filter(l => l.status === "pending");
+  const approvedToday = state.leads.filter(l => l.approvedAt && Date.now() - l.approvedAt < 24*3600*1000).length;
+  const returnedToday = state.leads.filter(l => l.status === "returned").length;
+  const oldest = pending.reduce((m, l) => Math.min(m, l.createdAt), Date.now());
+  const oldestText = pending.length ? `longest pending ${ago(oldest)}` : "queue empty";
+
+  // Service-side snapshot — visible on default landing so BO doesn't miss it
+  const sd = state.serviceRequests;
+  const newSR    = sd.filter(r => r.status === "new" || r.status === "assigned").length;
+  const inProg   = sd.filter(r => r.status === "in_progress").length;
+  const sched    = sd.filter(r => r.status === "scheduled").length;
+  const await_p  = sd.filter(r => r.status === "awaiting_spares").length;
+  const doneSR   = sd.filter(r => (r.status==='completed'||r.status==='invoiced') && r.completedAt && Date.now()-r.completedAt < 24*3600*1000).length;
+  const todaySr  = sd.filter(r =>
+    r.scheduledFor && Math.abs(r.scheduledFor - Date.now()) < 36*3600*1000 &&
+    r.status !== "new" && r.status !== "awaiting_spares"
+  ).sort((a,b)=>(a.scheduledFor||0)-(b.scheduledFor||0));
+
+  main.innerHTML = `
+    <div class="top">
+      <div><h5>Today at the Back Office</h5><div class="sub">Sales lead approvals &amp; service activity in one place. Use the sidebar to drill into Service Desk / Spares / Pipeline.</div></div>
+      <div style="font-size: 12.5px; color: var(--soft);">${new Date().toLocaleDateString("en-GB",{day:"2-digit", month:"short", year:"numeric"})}</div>
+    </div>
+
+    <h4 style="font-size:13px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em; margin: 8px 0 6px;">📨 Sales lead approvals</h4>
+    <div class="stat-row">
+      <div class="stat ${pending.length>0?'attn':''}"><div class="vv">${pending.length}</div><div class="ll">Pending</div></div>
+      <div class="stat"><div class="vv">${approvedToday}</div><div class="ll">Approved today</div></div>
+      <div class="stat"><div class="vv">${returnedToday}</div><div class="ll">Returned</div></div>
+      <div class="stat"><div class="vv">${pending.length ? Math.round((Date.now()-oldest)/60000) + 'm' : '—'}</div><div class="ll">Avg wait</div></div>
+    </div>
+    <div class="queue">
+      ${pending.length === 0 ? `<div class="empty"><div class="big">✓</div>No pending leads. Nice work.</div>` :
+        pending.map(l => `
+          <div class="row" onclick="openLeadDetail('${l.id}', 'bo')">
+            <div>
+              <div class="who">${l.customer}</div>
+              <div class="meta">By <b>${l.createdBy}</b> · ${l.territory} · ${ago(l.createdAt)}</div>
+              <div class="tags">
+                <span class="tag">${l.model}</span>
+                <span class="tag t">${l.source}</span>
+                <span class="tag">${l.units} unit${l.units>1?'s':''}</span>
+              </div>
+            </div>
+            <div class="age">${ago(l.createdAt)}</div>
+            <div class="btns-row" onclick="event.stopPropagation()">
+              <button class="bbtn" onclick="approveLead('${l.id}')">Approve</button>
+              <button class="bbtn ret" onclick="returnLead('${l.id}')">Return</button>
+            </div>
+          </div>`).join("")
+      }
+    </div>
+
+    <h4 style="font-size:13px; color: var(--teal-d); text-transform: uppercase; letter-spacing:.06em; margin: 22px 0 6px;">🔧 Service desk — today
+      <button onclick="boNav('service')" style="float: right; background: var(--teal); color: #fff; border: none; padding: 5px 12px; border-radius: 6px; font-weight: 700; font-size: 11.5px; cursor: pointer; font-family: inherit; letter-spacing: normal; text-transform: none;">Open Service Desk →</button>
+    </h4>
+    <div class="stat-row">
+      <div class="stat" style="border-top: 3px solid var(--teal);"><div class="vv">${todaySr.length}</div><div class="ll">Today's jobs ${doneSR>0?'· '+doneSR+' done':''}</div></div>
+      <div class="stat ${inProg>0?'attn':''}" style="border-top: 3px solid var(--green);"><div class="vv">${inProg}</div><div class="ll">In progress</div></div>
+      <div class="stat ${newSR>0?'attn':''}" style="border-top: 3px solid var(--orange);"><div class="vv">${newSR}</div><div class="ll">New ad-hoc</div></div>
+      <div class="stat" style="border-top: 3px solid var(--sand);"><div class="vv">${await_p}</div><div class="ll">Awaiting spares</div></div>
+    </div>
+    ${todaySr.length === 0
+      ? `<div class="empty" style="padding: 16px;">No scheduled jobs for today.</div>`
+      : todaySr.map(r => todayRow(r)).join("")
+    }
+  `;
+}
+
+function renderBoPipeline(main){
+  const active = state.leads.filter(l => !["pending","returned","lost"].includes(l.status));
+  main.innerHTML = `
+    <div class="top">
+      <div><h5>Pipeline</h5><div class="sub">${active.length} active lead${active.length===1?'':'s'} across territories</div></div>
+    </div>
+    <div class="queue">
+      ${active.length === 0 ? `<div class="empty">No active leads yet.</div>` :
+        active.map(l => `
+          <div class="row" onclick="openLeadDetail('${l.id}', 'bo')">
+            <div>
+              <div class="who">${l.customer}</div>
+              <div class="meta">${l.id} · ${l.territory} · ${l.model}</div>
+              <div class="tags">
+                <span class="tag t">${l.status}</span>
+                <span class="tag">${l.units} unit${l.units>1?'s':''}</span>
+                ${l.orderNo ? `<span class="tag g">OFM: ${l.orderNo}</span>` : ''}
+              </div>
+            </div>
+            <div class="age">Approved ${l.approvedAt ? ago(l.approvedAt) : '—'}</div>
+            <div></div>
+          </div>`).join("")
+      }
+    </div>
+  `;
+}
+
+function renderBoSync(main){
+  const synced = state.leads.filter(l => l.sheetSynced).length;
+  const pending = state.leads.filter(l => !l.sheetSynced && l.status !== "pending").length;
+  main.innerHTML = `
+    <div class="top"><div><h5>Sync health — Google Sheet</h5><div class="sub">Bidirectional with master sheet</div></div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="vv">${synced}</div><div class="ll">Rows in sync</div></div>
+      <div class="stat ${pending>0?'attn':''}"><div class="vv">${pending}</div><div class="ll">Queued to push</div></div>
+      <div class="stat"><div class="vv">${state.pushedToday}</div><div class="ll">Pushed today</div></div>
+      <div class="stat"><div class="vv">${state.pulledToday}</div><div class="ll">Pulled today</div></div>
+    </div>
+    <div class="recent">
+      <h6>Last 5 sync events</h6>
+      ${(state.leads.slice().reverse().slice(0,5)).map(l => `
+        <div class="row">
+          <div class="when">${l.sheetSynced ? '↑' : '⌛'}</div>
+          <div><span class="who">${l.customer}</span> — ${l.sheetSynced ? 'synced to sheet' : 'waiting'} ${l.approvedAt ? ago(l.approvedAt) : ''}</div>
+        </div>`).join("")}
+    </div>
+  `;
+}
+
+/* =========================================================
+   Lead detail modal (works for rep + bo)
+   ========================================================= */
+function openLeadDetail(id, ctx){
+  const l = state.leads.find(x => x.id === id);
+  if(!l) return;
+  const m = document.getElementById("modal");
+  const body = document.getElementById("modalBody");
+  const oem = (l.orderNo || l.financier || l.fundingStatus || l.dispatchStatus);
+  body.innerHTML = `
+    <h3>${l.customer}</h3>
+    <div style="color: var(--soft); font-size: 13px;">${l.id} · created ${ago(l.createdAt)} by ${l.createdBy}</div>
+    <div style="margin-top: 6px;">
+      <span class="tag ${l.status === 'pending' ? 's' : ['engaged','qualified','proposal','order'].includes(l.status) ? 't' : l.status === 'deployed' ? 'g' : l.status === 'returned' || l.status === 'lost' ? 'r' : ''}">${l.status}</span>
+      ${l.sheetSynced ? '<span class="tag g">✓ Synced to sheet</span>' : '<span class="tag s">Not yet synced</span>'}
+    </div>
+    <div class="detail">
+      <div class="pane">
+        <h4>Dealer-owned</h4>
+        <dl>
+          <dt>Contact</dt><dd>${l.contact}</dd>
+          <dt>Territory</dt><dd>${l.territory}</dd>
+          <dt>Model</dt><dd>${l.model}</dd>
+          <dt>Units</dt><dd>${l.units}</dd>
+          <dt>Source</dt><dd>${l.source}</dd>
+          <dt>Next follow-up</dt><dd>${fmtDate(l.nextFollowup)}</dd>
+          <dt>Probability</dt><dd>${l.probability}%</dd>
+        </dl>
+        <h4>OEM-owned <span style="font-size:10px; background: var(--teal-soft); color: var(--teal-d); padding: 2px 7px; border-radius:8px;">from Google Sheet</span></h4>
+        <dl>
+          <dt>Order No (OFM)</dt><dd>${l.orderNo || '<span style="color:var(--soft);">— pending OEM —</span>'}</dd>
+          <dt>Financier</dt><dd>${l.financier || '<span style="color:var(--soft);">— pending OEM —</span>'}</dd>
+          <dt>Funding Status</dt><dd>${l.fundingStatus || '<span style="color:var(--soft);">— pending OEM —</span>'}</dd>
+          <dt>Dispatch Status</dt><dd>${l.dispatchStatus || '<span style="color:var(--soft);">— pending OEM —</span>'}</dd>
+        </dl>
+      </div>
+      <div class="pane">
+        <h4>Activity timeline</h4>
+        <ul class="timeline">
+          ${l.activities.slice().reverse().map(a => `
+            <li><b>${a.type}</b>${a.note ? ' — '+a.note : ''}<small>${a.by} · ${ago(a.at)}</small></li>
+          `).join("")}
+        </ul>
+      </div>
+    </div>
+    ${ctx === 'bo' && l.status === 'pending' ? `
+      <h4>Decision</h4>
+      <div class="actions">
+        <button class="bbtn ret" onclick="returnLeadModal('${l.id}')">Return for fix</button>
+        <button class="bbtn" onclick="approveLead('${l.id}', true)">Approve</button>
+      </div>
+    ` : ''}
+    ${ctx === 'bo' && l.status !== 'pending' && l.status !== 'returned' && l.status !== 'deployed' && l.status !== 'lost' ? `
+      <h4>Advance the lead</h4>
+      <div class="actions">
+        <button class="bbtn s" onclick="logActivityModal('${l.id}')">Log activity</button>
+        <button class="bbtn s" onclick="advanceStage('${l.id}')">Advance to next stage</button>
+        <button class="bbtn ret" onclick="markLost('${l.id}')">Mark lost</button>
+      </div>
+    ` : ''}
+  `;
+  m.classList.add("open");
+}
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+document.getElementById("modal").addEventListener("click", e => { if(e.target === document.getElementById("modal")) closeModal(); });
+
+function approveLead(id, fromModal){
+  const l = state.leads.find(x => x.id === id);
+  if(!l) return;
+  l.status = "engaged";
+  l.approvedBy = "Priya R.";
+  l.approvedAt = Date.now();
+  l.activities.push({by: "Priya R.", type: "Approved", note: "", at: Date.now()});
+  state.notifications.push({for: "rep", title: "Lead approved", body: `${l.customer} is now in pipeline.`, at: Date.now(), type: "approved", read: false});
+  saveState();
+  toast("Approved", `${l.customer} now in pipeline. Syncing to Google Sheet…`, "info");
+  // simulate sync
+  setTimeout(() => {
+    l.sheetSynced = true;
+    state.pushedToday++;
+    saveState();
+    toast("Synced", `${l.customer} written to Google Sheet`, "");
+    renderAll();
+  }, 1100);
+  if(fromModal) closeModal();
+  renderAll();
+}
+
+function returnLead(id, fromModal){ returnLeadModal(id); }
+function returnLeadModal(id){
+  const l = state.leads.find(x => x.id === id);
+  if(!l) return;
+  const m = document.getElementById("modal");
+  document.getElementById("modalBody").innerHTML = `
+    <h3>Return ${l.customer} for fix</h3>
+    <p style="color: var(--soft); font-size: 13.5px;">Tell Vinod what to fix. He'll get a notification.</p>
+    <textarea id="returnReason" class="return-input" rows="3" placeholder="e.g. Contact number is incomplete">Contact number looks incomplete — please confirm.</textarea>
+    <div class="actions">
+      <button class="bbtn ret" onclick="closeModal()">Cancel</button>
+      <button class="bbtn" onclick="confirmReturn('${l.id}')">Send back to rep</button>
+    </div>
+  `;
+  m.classList.add("open");
+}
+function confirmReturn(id){
+  const l = state.leads.find(x => x.id === id);
+  const reason = document.getElementById("returnReason").value || "Please fix the lead and resubmit.";
+  l.status = "returned";
+  l.activities.push({by: "Priya R.", type: "Returned", note: reason, at: Date.now()});
+  state.notifications.push({for: "rep", title: "Lead returned for fix", body: `${l.customer}: ${reason}`, at: Date.now(), type: "returned", read: false});
+  saveState();
+  closeModal();
+  toast("Returned", `Sent back to ${l.createdBy} with reason.`, "warn");
+  renderAll();
+}
+
+function logActivityModal(id){
+  const l = state.leads.find(x => x.id === id);
+  document.getElementById("modalBody").innerHTML = `
+    <h3>Log activity — ${l.customer}</h3>
+    <div class="field" style="font-size: 13px;">Type
+      <select id="actType" style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius: 8px; margin-top: 4px;">
+        <option>Call</option><option>Site visit</option><option>Demo</option><option>Quote sent</option><option>WhatsApp</option>
+      </select>
+    </div>
+    <div class="field" style="font-size: 13px;">Note
+      <textarea id="actNote" class="return-input" rows="2" placeholder="What happened?"></textarea>
+    </div>
+    <div class="actions">
+      <button class="bbtn ret" onclick="closeModal()">Cancel</button>
+      <button class="bbtn" onclick="saveActivity('${l.id}')">Save</button>
+    </div>
+  `;
+}
+function saveActivity(id){
+  const l = state.leads.find(x => x.id === id);
+  const type = document.getElementById("actType").value;
+  const note = document.getElementById("actNote").value || "";
+  l.activities.push({by: "Priya R.", type, note, at: Date.now()});
+  saveState();
+  closeModal();
+  toast("Activity logged", `${type}: ${l.customer}`, "info");
+  renderAll();
+}
+
+const STAGE_NEXT = { engaged: "qualified", qualified: "proposal", proposal: "order", order: "deployed" };
+function advanceStage(id){
+  const l = state.leads.find(x => x.id === id);
+  const next = STAGE_NEXT[l.status];
+  if(!next){ alert("Already at final dealer-side stage."); return; }
+  l.status = next;
+  l.probability = {qualified: 30, proposal: 40, order: 50, deployed: 100}[next];
+  l.activities.push({by: "Priya R.", type: "Advanced stage", note: `→ ${next}`, at: Date.now()});
+  saveState(); closeModal();
+  toast("Stage advanced", `${l.customer} → ${next}`, "info");
+  renderAll();
+}
+function markLost(id){
+  const reason = prompt("Reason for lost lead?");
+  if(!reason) return;
+  const l = state.leads.find(x => x.id === id);
+  l.status = "lost"; l.probability = 0;
+  l.activities.push({by: "Priya R.", type: "Marked lost", note: reason, at: Date.now()});
+  saveState(); closeModal();
+  toast("Lead lost", reason, "warn");
+  renderAll();
+}
+
+/* =========================================================
+   Dashboard
+   ========================================================= */
+function renderDashboard(){
+  const total = state.leads.length;
+  const open = state.leads.filter(l => !["deployed","lost"].includes(l.status)).length;
+  const deployed = state.leads.filter(l => l.status === "deployed").length;
+  const pending = state.leads.filter(l => l.status === "pending").length;
+
+  // Service KPIs
+  const openSr = state.serviceRequests.filter(r => r.status !== "completed" && r.status !== "invoiced").length;
+  const invoicedToday = state.tally.filter(t => t.type === "sales" && Date.now()-t.date < 30*86400*1000).length;
+  const monthRevenue = state.tally.filter(t => t.type === "sales" && Date.now()-t.date < 30*86400*1000).reduce((s, t) => s + t.amount, 0);
+  const lowSpares = state.spares.filter(s => s.inStock <= s.reorder).length;
+
+  document.getElementById("dashKpis").innerHTML = `
+    <div class="dash-kpi"><div class="v">${total}</div><div class="l">Total leads</div><div class="d">Pilot scope</div></div>
+    <div class="dash-kpi tw"><div class="v">${open}</div><div class="l">Open pipeline</div><div class="d">${pending} pending approval</div></div>
+    <div class="dash-kpi gw"><div class="v">${deployed}</div><div class="l">Deployed (under AMC)</div><div class="d">${state.machines.length} machines in service</div></div>
+    <div class="dash-kpi sw"><div class="v">${state.pushedToday + state.pulledToday}</div><div class="l">Sheet syncs today</div><div class="d">${state.pushedToday}↑ / ${state.pulledToday}↓</div></div>
+    <div class="svc-kpi"><div class="v">${openSr}</div><div class="l">Open service requests</div><div class="d">Service desk</div></div>
+    <div class="svc-kpi" style="border-top-color: var(--orange);"><div class="v">${lowSpares}</div><div class="l">Spares low / out</div><div class="d">${state.spareOrders.filter(p=>p.status==='open').length} open PO(s) to OEM</div></div>
+    <div class="svc-kpi" style="border-top-color: var(--green);"><div class="v">${invoicedToday}</div><div class="l">Service invoices (30d)</div><div class="d">₹${monthRevenue.toLocaleString('en-IN')} billed in Tally</div></div>
+    <div class="svc-kpi" style="border-top-color: var(--sand);"><div class="v">${state.reminders.filter(r=>r.status==='pending'||r.status==='sent').length}</div><div class="l">Reminders queued</div><div class="d">10000h / 6 month rule</div></div>
+  `;
+
+  // Funnel
+  const stages = [
+    ["Pending", "pending", "var(--orange-d)"],
+    ["Engaged", "engaged", "var(--teal)"],
+    ["Qualified", "qualified", "var(--teal)"],
+    ["Proposal", "proposal", "var(--teal)"],
+    ["Order", "order", "var(--teal)"],
+    ["Deployed", "deployed", "var(--orange)"],
+    ["Lost", "lost", "#9C6B5C"],
+  ];
+  const max = Math.max(...stages.map(s => state.leads.filter(l => l.status === s[1]).length), 1);
+  document.getElementById("funnelBars").innerHTML = stages.map(([label, s, color]) => {
+    const n = state.leads.filter(l => l.status === s).length;
+    const w = n === 0 ? 1 : (n / max * 100);
+    const lostCls = s === 'lost' ? 'lost' : s === 'deployed' ? 'dep' : '';
+    return `<div class="funnel-bar ${lostCls}"><div class="lbl">${label}</div><div class="bar" style="width:${w}%; background: ${color};"></div><div class="cnt">${n}</div></div>`;
+  }).join("");
+
+  // Territory
+  const tcounts = {};
+  state.leads.forEach(l => tcounts[l.territory] = (tcounts[l.territory]||0)+1);
+  const arr = Object.entries(tcounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const tmax = arr[0] ? arr[0][1] : 1;
+  document.getElementById("territoryBars").innerHTML = arr.map(([t,n]) => `
+    <div class="funnel-bar"><div class="lbl">${t}</div><div class="bar" style="width:${n/tmax*100}%; background: var(--teal);"></div><div class="cnt">${n}</div></div>
+  `).join("");
+
+  // Recent activity
+  const all = [];
+  state.leads.forEach(l => l.activities.forEach(a => all.push({...a, lead: l})));
+  all.sort((a,b) => b.at - a.at);
+  document.getElementById("recentActivity").innerHTML = all.slice(0, 8).map(a => `
+    <div class="row">
+      <div class="when">${ago(a.at)}</div>
+      <div><span class="who">${a.by}</span> — ${a.type} on ${a.lead.customer}${a.note ? ` <span style="color:var(--soft);">· ${a.note}</span>` : ''}</div>
+    </div>
+  `).join("");
+}
+
+/* =========================================================
+   Google Sheet view
+   ========================================================= */
+const SHEET_COLS = [
+  // Dealer columns (subset for clarity)
+  {key:"id", label:"Lead ID"},
+  {key:"createdAtDate", label:"Lead Entry Date"},
+  {key:"territory", label:"Territory"},
+  {key:"createdBy", label:"Sales Rep"},
+  {key:"customer", label:"Prospect Name"},
+  {key:"contact", label:"Contact"},
+  {key:"model", label:"Model of Interest"},
+  {key:"units", label:"Units"},
+  {key:"source", label:"Lead SOURCE"},
+  {key:"status", label:"Lead Status"},
+  {key:"probability", label:"Probability"},
+  {key:"nextFollowupDate", label:"Next Follow-up"},
+  // OEM columns
+  {key:"orderNo", label:"Order No (OFM)", oem:true},
+  {key:"financier", label:"Financier", oem:true},
+  {key:"fundingStatus", label:"Funding Status", oem:true},
+  {key:"dispatchStatus", label:"Actual Dispatch Status", oem:true},
+];
+function renderSheet(){
+  const t = document.getElementById("sheetTable");
+  if(!t) return;
+  let html = "<thead><tr>";
+  html += `<th class="row-h">#</th>`;
+  SHEET_COLS.forEach(c => html += `<th class="${c.oem?'oem':''}">${c.label}</th>`);
+  html += "</tr></thead><tbody>";
+
+  // OEM "row 2" marker like in real sheet
+  html += `<tr><td class="row-h">2</td>`;
+  SHEET_COLS.forEach(c => html += `<td class="${c.oem?'oem':''}" style="font-size:10px; color: var(--teal-d); font-weight:700;">${c.oem ? 'OEM' : ''}</td>`);
+  html += "</tr>";
+
+  // data rows — show only synced leads
+  const visible = state.leads.filter(l => l.sheetSynced);
+  visible.forEach((l, i) => {
+    const recent = (Date.now() - (l.approvedAt || l.createdAt)) < 6000;
+    html += `<tr class="${recent?'new':''}"><td class="row-h">${l.sheetRow}</td>`;
+    SHEET_COLS.forEach(c => {
+      let v = "";
+      if(c.key === "createdAtDate") v = fmtDate(l.createdAt);
+      else if(c.key === "nextFollowupDate") v = fmtDate(l.nextFollowup);
+      else v = l[c.key] || "";
+      html += `<td class="${c.oem?'oem':''}">${v}</td>`;
+    });
+    html += "</tr>";
+  });
+  if(visible.length === 0){
+    html += `<tr><td colspan="${SHEET_COLS.length+1}" style="text-align:center; padding:30px; color: var(--soft);">No rows yet — approve a lead to see it sync here.</td></tr>`;
+  }
+  html += "</tbody>";
+  t.innerHTML = html;
+
+  // OEM picker
+  const sel = document.getElementById("oemLeadSel");
+  if(sel){
+    sel.innerHTML = visible.map(l =>
+      `<option value="${l.id}">${l.id} — ${l.customer}</option>`
+    ).join("");
+  }
+}
+
+function oemUpdate(){
+  const id = document.getElementById("oemLeadSel").value;
+  const field = document.getElementById("oemFieldSel").value;
+  const val = document.getElementById("oemValueInput").value.trim();
+  if(!val){ alert("Enter a value"); return; }
+  const l = state.leads.find(x => x.id === id);
+  if(!l) return;
+  l[field] = val;
+  l.activities.push({by: "OEM (LIPL)", type: "OEM field updated", note: `${field}: ${val}`, at: Date.now()});
+  // simulate pull lag
+  toast("Sheet edit", `OEM updated ${field}. Pulling into CRM…`, "info");
+  setTimeout(() => {
+    state.pulledToday++;
+    saveState();
+    toast("Synced", `CRM updated for ${l.customer} (${field})`, "");
+    renderAll();
+  }, 1100);
+  document.getElementById("oemValueInput").value = "";
+}
+
+/* =========================================================
+   AFTER-SALES — Service Engineer mobile view
+   ========================================================= */
+function svcTab(t){
+  state.svcTab = t;
+  document.querySelectorAll("#view-svc .tb").forEach(x => x.classList.toggle("active", x.dataset.tab === t));
+  renderSvc();
+}
+
+function renderSvc(){
+  const body = document.getElementById("svcBody");
+  const title = document.getElementById("svcTitle");
+  const sub = document.getElementById("svcSubtitle");
+  if(!body) return;
+  const t = state.svcTab || "today";
+
+  // service notification badge
+  const unread = state.notifications.filter(n => n.for === "svc" && !n.read).length;
+  const sbadge = document.getElementById("svcNotifBadge");
+  if(sbadge){ sbadge.style.display = unread > 0 ? "inline-block" : "none"; sbadge.textContent = unread; }
+
+  // What counts as Manjunath's jobs: scheduled OR in_progress assigned to him
+  const myJobs = state.serviceRequests.filter(r =>
+    (r.status === "scheduled" || r.status === "in_progress") && r.assignedTo === "Manjunath S."
+  );
+  const doneJobs = state.serviceRequests.filter(r => r.status === "completed" || r.status === "invoiced");
+  document.getElementById("svcCount").textContent = myJobs.length;
+
+  if(t === "today"){
+    if(state.openJobId){
+      const sr = state.serviceRequests.find(r => r.id === state.openJobId);
+      if(sr){
+        title.textContent = sr.customer;
+        sub.textContent = sr.id;
+        body.innerHTML = svcJobDetail(sr);
+        return;
+      }
+    }
+    title.textContent = "Today's Jobs";
+    sub.textContent = `${myJobs.length} assigned`;
+    if(myJobs.length === 0){
+      body.innerHTML = `
+        <div class="empty"><div class="big">📅</div>
+          <div style="font-weight:700; margin-bottom: 6px;">No jobs assigned right now</div>
+          <span style="color:var(--soft); font-size:11.5px; display:block; line-height:1.5;">
+            Open the <b>🖥️ Back Office</b> tab → <b>Service Desk</b> in the sidebar,<br>
+            assess a new request, and schedule it. It'll show up here in seconds.
+          </span>
+        </div>`;
+      return;
+    }
+    body.innerHTML = myJobs.map(sr => svcJobCard(sr)).join("");
+  }
+  else if(t === "done"){
+    title.textContent = "Done";
+    sub.textContent = `${doneJobs.length} jobs`;
+    if(doneJobs.length === 0){
+      body.innerHTML = `<div class="empty"><div class="big">✓</div>No completed jobs yet.</div>`;
+      return;
+    }
+    body.innerHTML = doneJobs.map(sr => svcJobCard(sr, true)).join("");
+  }
+  else if(t === "notif"){
+    title.textContent = "Alerts";
+    sub.textContent = `${unread} unread`;
+    const ns = state.notifications.filter(n => n.for === "svc").slice().reverse();
+    if(ns.length === 0){
+      body.innerHTML = `<div class="empty"><div class="big">🔔</div>No alerts yet.</div>`;
+      return;
+    }
+    body.innerHTML = ns.map(n => `
+      <div class="notif ${n.type === 'assigned' ? 'g' : ''}">
+        <b>${n.title}</b><div>${n.body}</div>
+        <small>${ago(n.at)}</small>
+      </div>`).join("");
+    ns.forEach(n => n.read = true);
+    saveState();
+    setTimeout(updateBadges, 50);
+  }
+}
+
+function svcJobCard(sr, isDone){
+  const m = state.machines.find(x => x.id === sr.machineId);
+  const statusTag = isDone
+    ? '<span class="tag g">' + (sr.status === 'invoiced' ? 'Invoiced' : 'Completed') + '</span>'
+    : sr.status === "in_progress" ? '<span class="tag s">In progress</span>' : '<span class="tag t">Scheduled</span>';
+  return `
+    <div class="sr-card" onclick="openSvcJob('${sr.id}')">
+      <div class="top">
+        <div>
+          <div class="ttl">${sr.customer}</div>
+          <div class="sub">${m?.model || ''} · ${m?.serialNo || ''} · ${m?.location || ''}</div>
+        </div>
+        <span class="sev ${sr.severity[0]}">${sr.severity}</span>
+      </div>
+      <div class="desc">${sr.description}</div>
+      <div class="tags">
+        ${statusTag}
+        <span class="tag">${sr.id}</span>
+      </div>
+    </div>
+  `;
+}
+
+function openSvcJob(id){
+  state.openJobId = id;
+  saveState();
+  renderSvc();
+}
+function closeSvcJob(){
+  state.openJobId = null;
+  saveState();
+  renderSvc();
+}
+
+function svcJobDetail(sr){
+  const m = state.machines.find(x => x.id === sr.machineId) || {};
+  const parts = (sr.partsNeeded || sr.partsUsed || []).map(p => {
+    const sp = state.spares.find(s => s.sku === p.sku);
+    return `<li><span class="pname">${sp?.name || p.sku} <small style="color:var(--soft);">(${p.sku})</small></span><span class="qty">×${p.qty}</span></li>`;
+  }).join("") || `<li style="color:var(--soft);">No parts assigned yet</li>`;
+
+  const isInProg = sr.status === "in_progress";
+  const isScheduled = sr.status === "scheduled";
+  const isDone = sr.status === "completed" || sr.status === "invoiced";
+
+  return `
+    <button class="bigbtn ghost" onclick="closeSvcJob()" style="margin: 0 0 10px;">← Back to jobs</button>
+    <div class="job-detail">
+      <div class="panel">
+        <h6>Customer &amp; machine</h6>
+        <div style="font-weight: 700;">${sr.customer}</div>
+        <div style="font-size: 12px; color: var(--soft);">${sr.contact || m.contact || ''}</div>
+        <div style="margin-top: 6px; font-size: 12.5px;">${m.model || ''} · ${m.serialNo || ''}<br>${m.location || ''} · ${m.hoursRun || 0} hrs run</div>
+      </div>
+
+      <div class="panel">
+        <h6>Issue / Scope</h6>
+        <div>${sr.description}</div>
+        ${sr.assessment ? `<div style="margin-top: 6px; font-size: 12px; color: var(--soft);"><b>Assessment:</b> ${sr.assessment}</div>` : ''}
+      </div>
+
+      <div class="panel">
+        <h6>Spares ${isDone ? 'used' : 'needed'}</h6>
+        <ul class="parts-list">${parts}</ul>
+      </div>
+
+      ${isDone ? `
+        <div class="panel">
+          <h6>Completion</h6>
+          <div style="font-size: 12.5px;">Hours logged: <b>${sr.hoursLogged || '—'}</b></div>
+          <div class="sigbox signed" style="margin-top: 8px;">✓ Customer signature captured</div>
+          ${sr.invoiceNo ? `<div style="margin-top: 8px; font-size:12px; color: var(--soft);">Tally invoice: <b>${sr.invoiceNo}</b></div>` : ''}
+        </div>
+      ` : `
+        <div class="panel">
+          <h6>Capture</h6>
+          <div style="font-size: 12px; color: var(--soft); margin-bottom: 6px;">Hours on machine at start:</div>
+          <input id="svcHours" type="number" value="${m.hoursRun || 0}" style="width: 100%; padding: 8px; border:1px solid #ddd; border-radius: 8px; font-family: inherit;">
+        </div>
+        ${isScheduled ? `<button class="bigbtn" onclick="startJob('${sr.id}')">▶ Start service</button>` : ''}
+        ${isInProg ? `
+          <div class="sigbox" id="sigBox" onclick="captureSig()">Tap to capture customer signature</div>
+          <button class="bigbtn g" onclick="completeJob('${sr.id}')">✓ Mark complete</button>
+        ` : ''}
+      `}
+    </div>
+  `;
+}
+
+let capturedSig = false;
+function captureSig(){
+  const box = document.getElementById("sigBox");
+  if(box){
+    box.classList.add("signed");
+    box.innerHTML = "✓ Signature captured";
+    capturedSig = true;
+  }
+}
+
+function startJob(id){
+  const sr = state.serviceRequests.find(x => x.id === id);
+  if(!sr) return;
+  sr.status = "in_progress";
+  const gps = mockGPS(sr.machineId);
+  sr.liveLocation = { ...gps, at: Date.now() };
+  sr.activities.push({by: "Manjunath S.", type: "Service started", note: `📍 ${fmtGeo(gps)}`, geo: gps, at: Date.now()});
+  saveState();
+  toast("Service started", `📍 GPS captured: ${gps.lat}°N, ${gps.lng}°E`, "info");
+  renderSvc();
+}
+
+function completeJob(id){
+  const sr = state.serviceRequests.find(x => x.id === id);
+  if(!sr) return;
+  if(!capturedSig){ alert("Capture customer signature first"); return; }
+  sr.status = "completed";
+  sr.completedAt = Date.now();
+  sr.hoursLogged = +(document.getElementById("svcHours")?.value || 4);
+  sr.signature = true;
+
+  // Move partsNeeded -> partsUsed; deduct inventory
+  sr.partsUsed = (sr.partsNeeded || []).map(p => ({...p}));
+  (sr.partsNeeded || []).forEach(p => {
+    const sp = state.spares.find(s => s.sku === p.sku);
+    if(sp){ sp.inStock = Math.max(0, sp.inStock - p.qty); }
+  });
+  const completionGps = mockGPS(sr.machineId);
+  sr.liveLocation = { ...completionGps, at: Date.now() };
+  sr.activities.push({by: "Manjunath S.", type: "Service completed", note: `${sr.hoursLogged}h logged · 📍 ${fmtGeo(completionGps)}`, geo: completionGps, at: Date.now()});
+
+  // Create Tally sales invoice
+  const labour = 4500 * (sr.hoursLogged || 1);
+  let parts = 0;
+  (sr.partsUsed||[]).forEach(p => {
+    const sp = state.spares.find(s => s.sku === p.sku);
+    parts += (sp?.unitPrice || 0) * p.qty;
+  });
+  const amount = labour + parts;
+  const invNo = `TLY-INV-${state.nextTallySeq++}`;
+  sr.invoiceNo = invNo;
+  state.tally.push({
+    id: invNo, type: "sales", date: Date.now(),
+    ref: `JOB-${sr.id}`, party: sr.customer,
+    desc: `Service: ${sr.description.slice(0, 50)}${sr.description.length>50?'…':''}`,
+    amount, gst: 18
+  });
+  // Stock journal entry
+  if((sr.partsUsed||[]).length){
+    const stkNo = `TLY-STK-${String(44 + state.tally.filter(t => t.type==='stock').length).padStart(4,'0')}`;
+    state.tally.push({
+      id: stkNo, type: "stock", date: Date.now(),
+      ref: `JOB-${sr.id}`, party: "—",
+      desc: `Consumed: ${(sr.partsUsed||[]).map(p => p.sku + '×' + p.qty).join(', ')}`,
+      amount: 0, gst: 0
+    });
+  }
+  state.tallyToday += (sr.partsUsed||[]).length ? 2 : 1;
+  sr.activities.push({by: "System", type: "Invoice created in Tally", note: `${invNo} · ₹${amount.toLocaleString('en-IN')}`, at: Date.now()+60});
+
+  // Update machine: last service + next due
+  const m = state.machines.find(x => x.id === sr.machineId);
+  if(m){
+    m.lastServiceAt = Date.now();
+    m.hoursRun = sr.hoursLogged > m.hoursRun ? sr.hoursLogged : m.hoursRun;
+    m.nextDueDate = Date.now() + 180*86400*1000;
+    m.nextDueHours = m.hoursRun + 5000;
+  }
+
+  state.openJobId = null;
+  saveState();
+  capturedSig = false;
+  toast("Job complete", `Invoice ${invNo} posted to Tally`, "info");
+  setTimeout(() => toast("Stock journal", `Spares deducted from inventory`, ""), 700);
+  renderAll();
+}
+
+/* =========================================================
+   AFTER-SALES — Back Office Service Desk + Spares views
+   ========================================================= */
+function renderBoServiceDesk(main){
+  const sd = state.serviceRequests;
+  const newOnes = sd.filter(r => r.status === "new" || r.status === "assigned");
+  const awaiting = sd.filter(r => r.status === "awaiting_spares");
+  const scheduled = sd.filter(r => r.status === "scheduled" || r.status === "in_progress");
+  const remPending = state.reminders.filter(r => r.status === "pending" || r.status === "sent");
+
+  // "Today" = jobs whose scheduledFor falls within ±36h of now (any status)
+  const todayJobs = sd.filter(r =>
+    r.scheduledFor && Math.abs(r.scheduledFor - Date.now()) < 36*3600*1000 &&
+    r.status !== "new" && r.status !== "awaiting_spares"
+  ).sort((a,b) => (a.scheduledFor||0) - (b.scheduledFor||0));
+  const inProgressCount = sd.filter(r => r.status === "in_progress").length;
+  const doneToday = sd.filter(r =>
+    (r.status === "completed" || r.status === "invoiced") &&
+    r.completedAt && (Date.now() - r.completedAt) < 36*3600*1000
+  );
+
+  main.innerHTML = `
+    <div class="top">
+      <div><h5>Service Desk</h5>
+        <div class="sub">Service Advisor: <b>Suresh K.</b> · ${todayJobs.length} jobs today · ${newOnes.length} new · ${awaiting.length} awaiting spares</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat ${todayJobs.length>0?'attn':''}">
+        <div class="vv">${todayJobs.length}</div>
+        <div class="ll">Today's jobs${doneToday.length>0?' · <span style="color: var(--green-d);">'+doneToday.length+' done</span>':''}</div>
+      </div>
+      <div class="stat ${newOnes.length>0?'attn':''}"><div class="vv">${newOnes.length}</div><div class="ll">New ad-hoc</div></div>
+      <div class="stat"><div class="vv">${awaiting.length}</div><div class="ll">Awaiting spares</div></div>
+      <div class="stat"><div class="vv">${remPending.length}</div><div class="ll">Reminders due</div></div>
+    </div>
+
+    <h4 style="font-size:13px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em; margin-top: 6px;">📅 Today's schedule${inProgressCount>0?' · <span style="color:var(--green-d);">'+inProgressCount+' in progress</span>':''}${doneToday.length>0?' · <span style="color: var(--soft);">'+doneToday.length+' done</span>':''}</h4>
+    ${todayJobs.length === 0
+      ? `<div class="empty" style="padding: 18px;">No jobs scheduled for today.</div>`
+      : todayJobs.map(r => todayRow(r)).join("")
+    }
+
+    <h4 style="font-size:13px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em; margin-top: 18px;">⚠ Ad-hoc / new &amp; assigned requests</h4>
+    ${newOnes.length === 0
+      ? `<div class="empty" style="padding: 18px;">No new requests.</div>`
+      : newOnes.map(r => srRow(r)).join("")
+    }
+
+    <h4 style="font-size:13px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em; margin-top: 18px;">📦 Awaiting OEM spares</h4>
+    ${awaiting.length === 0
+      ? `<div class="empty" style="padding: 18px;">None.</div>`
+      : awaiting.map(r => srRow(r)).join("")
+    }
+
+    <h4 style="font-size:13px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em; margin-top: 18px;">🔔 Upcoming reminders</h4>
+    ${state.reminders.length === 0 ? `<div class="empty">No reminders.</div>` :
+      state.reminders.map(r => {
+        const m = state.machines.find(x => x.id === r.machineId);
+        const days = Math.round((r.dueAt - Date.now()) / 86400000);
+        const sent = r.status === "sent";
+        return `<div class="sr-row" onclick="sendReminder('${r.id}')">
+          <div>
+            <div class="who">${m?.customer || ''} · ${m?.model || ''}</div>
+            <div class="meta">${m?.serialNo || ''} · due in <b>${days} days</b> or at <b>${(r.dueHours||0).toLocaleString('en-IN')}h</b></div>
+          </div>
+          <div></div>
+          <div>${sent ? '<span class="tag g">Sent</span>' : '<button class="bbtn">Send reminder</button>'}</div>
+        </div>`;
+      }).join("")
+    }
+  `;
+}
+
+function srRow(r){
+  const m = state.machines.find(x => x.id === r.machineId);
+  const statusMap = {
+    new: '<span class="tag">New · unassigned</span>',
+    assigned: '<span class="tag t">Assigned to '+(r.advisorAssigned||'advisor')+'</span>',
+    assessed: '<span class="tag t">Assessed</span>',
+    awaiting_spares: '<span class="tag s">Awaiting OEM spares</span>',
+    scheduled: '<span class="tag t">Scheduled</span>',
+    in_progress: '<span class="tag t">In progress</span>',
+  };
+  return `
+    <div class="sr-row" onclick="openSr('${r.id}')">
+      <div>
+        <div class="who">${r.customer}</div>
+        <div class="desc">${r.description}</div>
+        <div class="meta">${r.id} · ${m?.model || ''} · ${m?.serialNo || ''} · via ${r.channel} · ${ago(r.raisedAt)}</div>
+      </div>
+      <div><span class="sev ${r.severity[0]}">${r.severity}</span></div>
+      <div>${statusMap[r.status] || r.status}</div>
+    </div>
+  `;
+}
+
+function todayRow(r){
+  const m = state.machines.find(x => x.id === r.machineId);
+  const isLive = r.status === "in_progress";
+  const isDone = r.status === "completed" || r.status === "invoiced";
+  const isScheduled = r.status === "scheduled";
+  const t = new Date(r.scheduledFor);
+  const time = t.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const live = isLive && r.liveLocation ? `
+    <div style="background: var(--green-soft); border-left: 3px solid var(--green); padding: 6px 10px; margin-top: 8px; font-size: 12px; border-radius: 0 6px 6px 0;">
+      <b style="color: var(--green-d);">📍 Engineer on site</b> · <a href="${mapsLink(r.liveLocation)}" target="_blank" style="color: var(--green-d);">${r.liveLocation.lat.toFixed(4)}°N, ${r.liveLocation.lng.toFixed(4)}°E</a> ±${r.liveLocation.accuracy}m · last ping ${ago(r.liveLocation.at)}
+    </div>` : '';
+  const doneBanner = isDone && r.completedAt ? `
+    <div style="background: #F1F4E8; border-left: 3px solid var(--green); padding: 6px 10px; margin-top: 8px; font-size: 12px; border-radius: 0 6px 6px 0;">
+      <b style="color: var(--green-d);">✓ Completed</b> ${ago(r.completedAt)}${r.hoursLogged?' · '+r.hoursLogged+'h':''}${r.invoiceNo?' · invoice <b>'+r.invoiceNo+'</b>':''}${r.liveLocation?' · <a href="'+mapsLink(r.liveLocation)+'" target="_blank" style="color: var(--green-d);">📍 final location</a>':''}
+    </div>` : '';
+  let statusBadge;
+  if(isLive)         statusBadge = '<span class="tag g">In progress</span>';
+  else if(isDone)    statusBadge = '<span class="tag g" style="background: var(--green-soft); color: var(--green-d);">'+(r.status==='invoiced'?'Invoiced':'Done')+'</span>';
+  else if(isScheduled) statusBadge = '<span class="tag t">Scheduled</span>';
+  else               statusBadge = '<span class="tag">'+r.status+'</span>';
+  return `
+    <div class="sr-row" onclick="openSr('${r.id}')" style="${isDone?'opacity:.85;':''}">
+      <div>
+        <div class="who">${r.customer} <small style="color: var(--soft); font-weight: 400;">· ${m?.model||''}</small></div>
+        <div class="meta">🕐 ${time} · 👷 ${r.assignedTo || '—'} · ${m?.location || ''} · ${r.id}</div>
+        ${live}${doneBanner}
+      </div>
+      <div></div>
+      <div>${statusBadge}</div>
+    </div>
+  `;
+}
+
+function openSr(id){
+  const r = state.serviceRequests.find(x => x.id === id);
+  if(!r) return;
+  const m = state.machines.find(x => x.id === r.machineId);
+
+  // Decide actions available
+  let actions = "";
+  if(r.status === "new"){
+    actions = `
+      <h4>Assign or assess</h4>
+      <p style="font-size: 13px; color: var(--soft); margin-top: 0;">Assign to a service advisor for triage, or assess now if you've already inspected it.</p>
+      <div style="display:flex; gap: 8px; align-items: end; margin: 8px 0 14px;">
+        <div style="flex:1;">
+          <label style="font-size: 12px; color: var(--soft); display:block; margin-bottom: 4px;">Service advisor</label>
+          <select id="srAdvisorSel" style="width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 13px;">
+            ${SERVICE_ADVISORS.map(a => `<option>${a}</option>`).join("")}
+          </select>
+        </div>
+        <button class="bbtn s" onclick="assignToAdvisor('${r.id}')">📋 Assign to advisor</button>
+      </div>
+
+      <div style="border-top: 1px dashed var(--line); padding-top: 12px;">
+        <p style="font-size: 12.5px; color: var(--soft); margin: 0 0 8px;">— or — assess this request directly:</p>
+        <textarea id="srAssess" class="return-input" rows="2" placeholder="e.g. Hydraulic pump seal worn — replacement needed."></textarea>
+        <div style="margin-top:8px; font-size: 12.5px; color: var(--soft);">Parts likely needed (toggle):</div>
+        <div id="srPartPicker" style="margin-top:6px; display:flex; gap: 6px; flex-wrap:wrap;">
+          ${state.spares.map(sp => {
+            const compatible = sp.models.includes("all") || sp.models.includes(m?.model);
+            return compatible ? `<label style="font-size:12px; background:#f6f1e8; padding: 4px 10px; border-radius: 12px; cursor:pointer;">
+              <input type="checkbox" value="${sp.sku}" data-stock="${sp.inStock}" style="margin-right:4px;"> ${sp.name} <small style="color:var(--soft);">(stock ${sp.inStock})</small>
+            </label>` : '';
+          }).join("")}
+        </div>
+        <div class="actions">
+          <button class="bbtn ret" onclick="closeModal()">Cancel</button>
+          <button class="bbtn" onclick="assessAndAct('${r.id}')">Assess &amp; decide spares</button>
+        </div>
+      </div>
+    `;
+  } else if(r.status === "assigned"){
+    actions = `
+      <h4>Assigned to ${r.advisorAssigned || 'advisor'}</h4>
+      <p style="font-size: 13px;">Assigned ${ago(r.advisorAssignedAt || Date.now())}. The advisor will inspect the machine and report back. You can also assess on their behalf below.</p>
+      <textarea id="srAssess" class="return-input" rows="2" placeholder="Assessment notes (on behalf of advisor)…"></textarea>
+      <div style="margin-top:8px; font-size: 12.5px; color: var(--soft);">Parts needed (toggle):</div>
+      <div id="srPartPicker" style="margin-top:6px; display:flex; gap: 6px; flex-wrap:wrap;">
+        ${state.spares.map(sp => {
+          const compatible = sp.models.includes("all") || sp.models.includes(m?.model);
+          return compatible ? `<label style="font-size:12px; background:#f6f1e8; padding: 4px 10px; border-radius: 12px; cursor:pointer;">
+            <input type="checkbox" value="${sp.sku}" data-stock="${sp.inStock}" style="margin-right:4px;"> ${sp.name} <small style="color:var(--soft);">(stock ${sp.inStock})</small>
+          </label>` : '';
+        }).join("")}
+      </div>
+      <div class="actions">
+        <button class="bbtn ret" onclick="closeModal()">Close</button>
+        <button class="bbtn" onclick="assessAndAct('${r.id}')">Assess &amp; decide spares</button>
+      </div>
+    `;
+  } else if(r.status === "awaiting_spares"){
+    actions = `
+      <h4>Awaiting OEM spares</h4>
+      <p style="font-size: 13px;">PO <b>${r.spareOrderId}</b> is open with LIPL. When you receive the spares, mark it received and schedule the service.</p>
+      <div class="actions">
+        <button class="bbtn ret" onclick="closeModal()">Close</button>
+        <button class="bbtn s" onclick="receiveSpares('${r.spareOrderId}', '${r.id}')">📦 Mark spares received</button>
+      </div>
+    `;
+  } else if(r.status === "assessed"){
+    actions = `
+      <h4>Schedule the job</h4>
+      <p style="font-size: 13px;">All parts in stock. Assign to a service engineer and schedule.</p>
+      <div class="actions">
+        <button class="bbtn ret" onclick="closeModal()">Cancel</button>
+        <button class="bbtn" onclick="scheduleJob('${r.id}')">📅 Schedule with Manjunath</button>
+      </div>
+    `;
+  } else if(r.status === "scheduled" || r.status === "in_progress"){
+    actions = `<p style="font-size: 13px; color: var(--soft);">Assigned to <b>${r.assignedTo}</b>. Will be done in the field.</p>`;
+  }
+
+  const partsList = (r.partsNeeded || r.partsUsed || []).map(p => {
+    const sp = state.spares.find(s => s.sku === p.sku);
+    return `<li>${sp?.name || p.sku} <small style="color:var(--soft);">×${p.qty}</small></li>`;
+  }).join("") || `<li style="color:var(--soft);">none yet</li>`;
+
+  document.getElementById("modalBody").innerHTML = `
+    <h3>${r.customer} <span style="font-size:13px; color:var(--soft); font-weight:400;">· ${r.id}</span></h3>
+    <div style="color: var(--soft); font-size: 13px;">Reported via ${r.channel} · ${ago(r.raisedAt)} · severity <span class="sev ${r.severity[0]}">${r.severity}</span> · status <span class="tag" style="vertical-align: 1px;">${({new:'New · unassigned', assigned:'Assigned to '+(r.advisorAssigned||'advisor'), assessed:'Assessed', awaiting_spares:'Awaiting OEM spares', scheduled:'Scheduled', in_progress:'In progress', completed:'Completed', invoiced:'Invoiced'})[r.status] || r.status}</span></div>
+    ${r.status === 'in_progress' && r.liveLocation ? `
+      <div style="background: linear-gradient(90deg, #EAEFDC 0%, #fff 100%); border-left: 4px solid var(--green); padding: 12px 16px; margin: 12px 0 4px; border-radius: 0 8px 8px 0;">
+        <div style="font-weight: 800; color: var(--green-d); font-size: 13px;">📍 Live location · Engineer on site</div>
+        <div style="margin-top: 4px; font-size: 13px;">
+          <a href="${mapsLink(r.liveLocation)}" target="_blank" style="color: var(--green-d); font-weight: 600;">${r.liveLocation.lat}°N, ${r.liveLocation.lng}°E</a>
+          <span style="color: var(--soft);"> · accuracy ±${r.liveLocation.accuracy}m · last ping ${ago(r.liveLocation.at)} · <a href="${mapsLink(r.liveLocation)}" target="_blank" style="color: var(--teal-d);">view on map ↗</a></span>
+        </div>
+      </div>
+    ` : ''}
+    ${(r.status === 'completed' || r.status === 'invoiced') && r.completedAt ? `
+      <div style="background: #F4F8EA; border-left: 4px solid var(--green); padding: 12px 16px; margin: 12px 0 4px; border-radius: 0 8px 8px 0;">
+        <div style="font-weight: 800; color: var(--green-d); font-size: 13px;">✓ ${r.status === 'invoiced' ? 'Completed &amp; invoiced' : 'Completed'}</div>
+        <div style="margin-top: 4px; font-size: 13px;">
+          ${ago(r.completedAt)} by <b>${r.assignedTo || 'engineer'}</b>${r.hoursLogged ? ' · '+r.hoursLogged+'h logged' : ''}${r.invoiceNo ? ' · Tally invoice <b>'+r.invoiceNo+'</b>' : ''}
+          ${r.liveLocation ? '<br><a href="'+mapsLink(r.liveLocation)+'" target="_blank" style="color: var(--green-d);">📍 final location: '+r.liveLocation.lat+'°N, '+r.liveLocation.lng+'°E ↗</a>' : ''}
+        </div>
+      </div>
+    ` : ''}
+    <div class="detail">
+      <div class="pane">
+        <h4>Issue</h4>
+        <p>${r.description}</p>
+        ${r.assessment ? `<h4>Assessment</h4><p>${r.assessment}</p>` : ''}
+        <h4>Spares</h4>
+        <ul style="margin: 6px 0 0; padding-left: 18px;">${partsList}</ul>
+        ${m ? `<h4>Machine</h4>
+          <dl><dt>Model</dt><dd>${m.model}</dd><dt>Serial</dt><dd>${m.serialNo}</dd><dt>Hours</dt><dd>${m.hoursRun.toLocaleString('en-IN')}</dd><dt>Location</dt><dd>${m.location}</dd></dl>` : ''}
+      </div>
+      <div class="pane">
+        <h4>Activity timeline</h4>
+        <ul class="timeline">
+          ${r.activities.slice().reverse().map(a => `
+            <li><b>${a.type}</b>${a.note ? ' — ' + a.note : ''}
+              ${a.geo ? `<br><a href="${mapsLink(a.geo)}" target="_blank" style="font-size: 11.5px; color: var(--teal-d);">📍 ${a.geo.lat}°N, ${a.geo.lng}°E ±${a.geo.accuracy}m — view on map</a>` : ''}
+              <small>${a.by} · ${ago(a.at)}</small></li>
+          `).join("")}
+        </ul>
+      </div>
+    </div>
+    ${actions}
+  `;
+  document.getElementById("modal").classList.add("open");
+}
+
+function assessAndAct(id){
+  const r = state.serviceRequests.find(x => x.id === id);
+  const assessment = document.getElementById("srAssess").value || "Standard service required.";
+  const sel = Array.from(document.querySelectorAll("#srPartPicker input:checked"))
+                   .map(i => ({ sku: i.value, qty: 1, inStock: +i.dataset.stock }));
+  r.assessment = assessment;
+  r.assessedBy = "Manjunath S.";
+  r.assessedAt = Date.now();
+  r.partsNeeded = sel.map(s => ({sku: s.sku, qty: s.qty}));
+  r.activities.push({by: "Service Advisor", type: "Assessed", note: assessment, at: Date.now()});
+
+  const outOfStock = sel.filter(s => s.inStock <= 0);
+  if(outOfStock.length){
+    // Raise PO to OEM
+    const poId = `PO-2026-${String(22 + state.spareOrders.length).padStart(3,'0')}`;
+    state.spareOrders.push({
+      id: poId, raisedAt: Date.now(), raisedBy: "Priya R.",
+      status: "open",
+      items: outOfStock.map(s => ({sku: s.sku, qty: s.qty})),
+      note: `Required for ${r.id} (${r.customer})`,
+    });
+    r.spareOrderId = poId;
+    r.status = "awaiting_spares";
+    r.activities.push({by: "Priya R.", type: "Raised PO to OEM", note: `${poId} for ${outOfStock.map(s => s.sku).join(', ')}`, at: Date.now()});
+    toast("Spares unavailable", `PO ${poId} raised to OEM`, "warn");
+  } else {
+    r.status = "assessed";
+    toast("Assessed", `All parts in stock — ready to schedule`, "info");
+  }
+  saveState();
+  closeModal();
+  renderAll();
+}
+
+function assignToAdvisor(id){
+  const r = state.serviceRequests.find(x => x.id === id);
+  const advisor = document.getElementById("srAdvisorSel").value;
+  r.status = "assigned";
+  r.advisorAssigned = advisor;
+  r.advisorAssignedAt = Date.now();
+  r.activities.push({by: "Priya R. (Back Office)", type: "Assigned to advisor", note: advisor, at: Date.now()});
+  state.notifications.push({for: "svc", title: "Triage assigned", body: `${r.customer} → ${advisor}`, at: Date.now(), type: "info", read: false});
+  saveState();
+  closeModal();
+  toast("Advisor assigned", `${r.customer} → ${advisor}`, "info");
+  renderAll();
+}
+
+function receiveSpares(poId, srId){
+  const po = state.spareOrders.find(p => p.id === poId);
+  if(!po) return;
+  po.status = "received";
+  po.receivedAt = Date.now();
+  // add to stock
+  po.items.forEach(it => {
+    const sp = state.spares.find(s => s.sku === it.sku);
+    if(sp){ sp.inStock += it.qty; }
+  });
+  // post Tally purchase
+  const purAmt = po.items.reduce((sum, it) => {
+    const sp = state.spares.find(s => s.sku === it.sku);
+    return sum + (sp?.unitPrice || 0) * it.qty;
+  }, 0);
+  const purNo = `TLY-PUR-${String(211 + state.tally.filter(t => t.type==='purch').length).padStart(4,'0')}`;
+  state.tally.push({
+    id: purNo, type: "purch", date: Date.now(),
+    ref: po.id, party: "LIPL India",
+    desc: `OEM spares — ${po.items.map(i => i.sku + '×' + i.qty).join(', ')}`,
+    amount: purAmt, gst: 18
+  });
+  state.tallyToday++;
+
+  // move related SR to "assessed" so it can be scheduled
+  if(srId){
+    const r = state.serviceRequests.find(x => x.id === srId);
+    if(r){
+      r.status = "assessed";
+      r.activities.push({by: "Priya R.", type: "Spares received", note: po.id, at: Date.now()});
+    }
+  }
+  saveState();
+  closeModal();
+  toast("Spares received", `Stock updated · purchase ${purNo} posted to Tally`, "info");
+  renderAll();
+}
+
+function scheduleJob(id){
+  const r = state.serviceRequests.find(x => x.id === id);
+  if(!r) return;
+  r.status = "scheduled";
+  r.assignedTo = "Manjunath S.";
+  r.scheduledFor = Date.now() + 3600*1000;
+  r.activities.push({by: "Priya R.", type: "Scheduled service", note: "Assigned to Manjunath S.", at: Date.now()});
+  state.notifications.push({for: "svc", title: "New job assigned", body: `${r.customer} · ${r.id}`, at: Date.now(), type: "assigned", read: false});
+  saveState();
+  closeModal();
+  toast("Scheduled", `Assigned to Manjunath. Notification sent.`, "info");
+  renderAll();
+}
+
+function sendReminder(id){
+  const r = state.reminders.find(x => x.id === id);
+  if(!r) return;
+  if(r.status === "sent"){ toast("Already sent", "Reminder was already delivered.", "warn"); return; }
+  r.status = "sent";
+  const m = state.machines.find(x => x.id === r.machineId);
+  saveState();
+  toast("Reminder sent", `WhatsApp + SMS to ${m?.customer}`, "info");
+  renderAll();
+}
+
+function renderBoSpares(main){
+  const spares = state.spares;
+  const low = spares.filter(s => s.inStock > 0 && s.inStock <= s.reorder).length;
+  const out = spares.filter(s => s.inStock === 0).length;
+  const openPOs = state.spareOrders.filter(p => p.status === "open").length;
+
+  main.innerHTML = `
+    <div class="top"><div><h5>Spares Inventory</h5><div class="sub">${spares.length} SKUs · ${low} low · ${out} out · ${openPOs} PO(s) open with OEM</div></div></div>
+    <div class="stat-row">
+      <div class="stat"><div class="vv">${spares.length}</div><div class="ll">SKUs</div></div>
+      <div class="stat ${low+out>0?'attn':''}"><div class="vv">${low + out}</div><div class="ll">Reorder needed</div></div>
+      <div class="stat"><div class="vv">${openPOs}</div><div class="ll">Open POs to OEM</div></div>
+      <div class="stat"><div class="vv">₹${spares.reduce((s, sp) => s + sp.inStock * sp.unitPrice, 0).toLocaleString('en-IN')}</div><div class="ll">Inventory value</div></div>
+    </div>
+
+    <h4 style="font-size:13px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em;">Catalogue</h4>
+    <div class="spares-grid">
+      ${spares.map(sp => `
+        <div class="spare-card ${sp.inStock===0 ? 'out' : (sp.inStock<=sp.reorder ? 'low' : '')}">
+          ${sp.inStock===0 ? '<span class="flag">OUT</span>' : (sp.inStock<=sp.reorder ? '<span class="flag">LOW</span>' : '')}
+          <div class="sku">${sp.sku}</div>
+          <div class="name">${sp.name}</div>
+          <div class="stock">${sp.inStock}<small> · reorder at ${sp.reorder}</small></div>
+          <div class="meta">Fits: ${sp.models.join(', ')}</div>
+          <div class="meta">Unit: ₹${sp.unitPrice.toLocaleString('en-IN')}</div>
+        </div>
+      `).join("")}
+    </div>
+
+    ${state.spareOrders.length ? `
+      <h4 style="font-size:13px; color: var(--orange-d); text-transform: uppercase; letter-spacing:.06em; margin-top: 18px;">Open / recent POs to OEM</h4>
+      <table style="width:100%; border-collapse: collapse; font-size: 13px; background:#fff; border-radius: 10px; overflow: hidden;">
+        <thead><tr>
+          <th style="text-align:left; padding:8px 12px; background: var(--orange); color:#fff;">PO #</th>
+          <th style="text-align:left; padding:8px 12px; background: var(--orange); color:#fff;">Raised</th>
+          <th style="text-align:left; padding:8px 12px; background: var(--orange); color:#fff;">Items</th>
+          <th style="text-align:left; padding:8px 12px; background: var(--orange); color:#fff;">Status</th>
+          <th style="padding:8px 12px; background: var(--orange); color:#fff;"></th>
+        </tr></thead>
+        <tbody>
+        ${state.spareOrders.map(p => `<tr>
+          <td style="padding:8px 12px; border-bottom: 1px solid #eee;"><b>${p.id}</b></td>
+          <td style="padding:8px 12px; border-bottom: 1px solid #eee;">${ago(p.raisedAt)}</td>
+          <td style="padding:8px 12px; border-bottom: 1px solid #eee;">${p.items.map(i => i.sku + ' × ' + i.qty).join(', ')}</td>
+          <td style="padding:8px 12px; border-bottom: 1px solid #eee;">${p.status === 'open' ? '<span class="tag s">Open</span>' : '<span class="tag g">Received</span>'}</td>
+          <td style="padding:8px 12px; border-bottom: 1px solid #eee;">${p.status === 'open' ? `<button class="bbtn s" onclick="receiveSpares('${p.id}', null)">Receive</button>` : ''}</td>
+        </tr>`).join("")}
+        </tbody>
+      </table>
+    ` : ''}
+  `;
+}
+
+/* =========================================================
+   TALLY VIEW
+   ========================================================= */
+function tallyTab(t){
+  state.tallyTab = t;
+  document.querySelectorAll("#view-tally .tm-tab").forEach(x => x.classList.toggle("active", x.dataset.tab === t));
+  renderTally();
+}
+
+function renderTally(){
+  const body = document.getElementById("tallyBody");
+  if(!body) return;
+  const t = state.tallyTab || "sales";
+  const filter = { sales: "sales", purch: "purch", stock: "stock" }[t];
+  const rows = state.tally.filter(x => x.type === filter).sort((a,b) => b.date - a.date);
+  const last = state.tally.slice().sort((a,b)=>b.date-a.date)[0];
+  document.getElementById("lastTallyPush").textContent = last ? ago(last.date) : "—";
+  document.getElementById("tallyToday").textContent = state.tallyToday;
+
+  if(rows.length === 0){
+    body.innerHTML = `<div class="tally-empty">No ${filter} entries yet.</div>`;
+    return;
+  }
+
+  if(t === "sales"){
+    body.innerHTML = `
+      <table class="tally-tbl">
+        <thead><tr><th>Date</th><th>Voucher #</th><th>Party</th><th>Reference</th><th>Description</th><th>GST %</th><th style="text-align:right;">Amount (₹)</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr class="${Date.now() - r.date < 5000 ? 'new' : ''}">
+              <td>${fmtDate(r.date)}</td>
+              <td><b>${r.id}</b></td>
+              <td>${r.party}</td>
+              <td>${r.ref}</td>
+              <td>${r.desc}</td>
+              <td>${r.gst}%</td>
+              <td class="num"><b>${r.amount.toLocaleString('en-IN')}</b></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+  else if(t === "purch"){
+    body.innerHTML = `
+      <table class="tally-tbl">
+        <thead><tr><th>Date</th><th>Voucher #</th><th>Supplier</th><th>PO Ref</th><th>Description</th><th>GST %</th><th style="text-align:right;">Amount (₹)</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr class="${Date.now() - r.date < 5000 ? 'new' : ''}">
+              <td>${fmtDate(r.date)}</td>
+              <td><b>${r.id}</b></td>
+              <td>${r.party}</td>
+              <td>${r.ref}</td>
+              <td>${r.desc}</td>
+              <td>${r.gst}%</td>
+              <td class="num"><b>${r.amount.toLocaleString('en-IN')}</b></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+  else { // stock
+    body.innerHTML = `
+      <table class="tally-tbl">
+        <thead><tr><th>Date</th><th>Entry #</th><th>Job Ref</th><th>Movement</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr class="${Date.now() - r.date < 5000 ? 'new' : ''}">
+              <td>${fmtDate(r.date)}</td>
+              <td><b>${r.id}</b></td>
+              <td>${r.ref}</td>
+              <td>${r.desc}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+}
+
+/* =========================================================
+   Bootstrap
+   ========================================================= */
+function updateBadges(){
+  const pending = state.leads.filter(l => l.status === "pending").length;
+  document.getElementById("pendingCount").textContent = pending;
+  const np = document.getElementById("navPending"); if(np) np.textContent = pending;
+  const repUnread = state.notifications.filter(n => n.for === "rep" && !n.read).length;
+  const badge = document.getElementById("repNotifBadge");
+  if(badge){
+    badge.style.display = repUnread > 0 ? "inline-block" : "none";
+    badge.textContent = repUnread;
+  }
+  document.getElementById("repCount").textContent = state.leads.filter(l => l.createdBy === "Vinod K.").length;
+  document.getElementById("pushedToday").textContent = state.pushedToday;
+  document.getElementById("pulledToday").textContent = state.pulledToday;
+  document.getElementById("lastPush").textContent = "just now";
+
+  // service badges
+  const svcOpen = state.serviceRequests.filter(r => (r.status === "scheduled" || r.status === "in_progress") && r.assignedTo === "Manjunath S.").length;
+  const sc = document.getElementById("svcCount"); if(sc) sc.textContent = svcOpen;
+
+  const newOnes = state.serviceRequests.filter(r => r.status === "new").length;
+  const nv = document.getElementById("navSvc"); if(nv){ nv.textContent = newOnes; nv.style.display = newOnes>0?"inline-block":"none"; }
+
+  const low = state.spares.filter(s => s.inStock <= s.reorder).length;
+  const ns = document.getElementById("navSpares"); if(ns){ ns.textContent = low; ns.style.display = low>0?"inline-block":"none"; }
+
+  const sn = document.getElementById("svcNotifBadge");
+  const svcUnread = state.notifications.filter(n => n.for === "svc" && !n.read).length;
+  if(sn){ sn.style.display = svcUnread > 0 ? "inline-block" : "none"; sn.textContent = svcUnread; }
+}
+
+function renderAll(){
+  updateBadges();
+  if(state.role === "rep") renderRep();
+  else if(state.role === "svc") renderSvc();
+  else if(state.role === "bo") renderBo();
+  else if(state.role === "principal") renderDashboard();
+  else if(state.role === "sheet") renderSheet();
+  else if(state.role === "tally") renderTally();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  state = loadState();
+
+  // Defensive: if state is malformed or missing core arrays, fully reset.
+  // Catches cases where stale state from an earlier demo version leaked through.
+  const required = ["leads","machines","spares","spareOrders","serviceRequests","reminders","tally","notifications"];
+  const missing  = required.filter(k => !Array.isArray(state[k]));
+  if(missing.length){
+    console.warn("[demo] Resetting malformed state. Missing:", missing);
+    state = freshState();
+    saveState();
+  }
+
+  state.role     = state.role     || "rep";
+  state.repTab   = state.repTab   || "home";
+  state.svcTab   = state.svcTab   || "today";
+  state.boTab    = state.boTab    || "approvals";
+  state.tallyTab = state.tallyTab || "sales";
+
+  document.querySelectorAll(".role-tab").forEach(b => b.classList.toggle("active", b.dataset.role === state.role));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const view = document.getElementById("view-" + state.role);
+  if(view) view.classList.add("active");
+  else { state.role = "rep"; document.getElementById("view-rep").classList.add("active"); }
+  renderAll();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIPL Dealer CRM — Demo, Pitch & PRD</title>
+<meta name="description" content="Interactive demo, dealer pitch, and PRD for a sales + after-sales CRM for the LIPL South-Region dealer.">
+<style>
+:root{
+  --ink:#191919; --grey:#5a5a5a; --soft:#7a7a7a; --line:#E6DFD3;
+  --orange:#D97757; --orange-d:#B65B3F; --orange-soft:#FCEFE6;
+  --teal:#3D8C8C; --teal-soft:#DCE7EA;
+  --green:#6E8B3D; --green-soft:#EAEFDC;
+  --cream:#FBF7F1; --bg:#F2EDE6;
+  --shadow: 0 4px 18px rgba(70,40,20,.08);
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color:var(--ink); background:var(--bg);
+  font-size:16px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  min-height: 100vh;
+}
+.wrap{ max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+
+header{
+  background: linear-gradient(180deg, #FCEFE6 0%, #FBF7F1 100%);
+  border-bottom: 4px solid var(--orange);
+  padding: 64px 0 48px;
+}
+.eyebrow{ font-size:12.5px; letter-spacing:.16em; color:var(--orange-d); font-weight:700; text-transform:uppercase; }
+h1{ font-size: 48px; line-height: 1.08; margin: 8px 0 14px; letter-spacing:-0.015em; }
+h1 span{ color: var(--orange); }
+.sub{ font-size: 18px; color: var(--grey); max-width: 720px; }
+.pillset{ margin-top: 28px; display:flex; flex-wrap:wrap; gap: 10px; }
+.pill{
+  background:#fff; border:1px solid var(--line); border-radius: 22px;
+  padding: 7px 14px; font-size: 13px; color: var(--ink); box-shadow: var(--shadow);
+}
+.pill b{ color: var(--orange); }
+
+main{ padding: 56px 0; }
+.intro{ margin-bottom: 32px; }
+.intro h2{ font-size: 22px; margin: 0 0 6px; }
+.intro p{ color: var(--grey); margin: 0; max-width: 740px; }
+
+.grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.card{
+  background:#fff; border-radius: 16px; padding: 28px;
+  box-shadow: var(--shadow); border-top: 4px solid var(--orange);
+  text-decoration: none; color: inherit; display: flex;
+  flex-direction: column; transition: transform .15s, box-shadow .15s;
+}
+.card:hover{
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(70,40,20,.12);
+}
+.card.demo{ border-top-color: var(--orange); }
+.card.pitch{ border-top-color: var(--teal); }
+.card.prd{ border-top-color: var(--green); }
+.card .ico{ font-size: 28px; margin-bottom: 6px; }
+.card h3{ font-size: 20px; margin: 0 0 8px; letter-spacing:-0.01em; }
+.card p{ color: var(--grey); font-size: 14.5px; margin: 0 0 18px; flex: 1; }
+.card .tag{
+  display:inline-block; background: var(--orange-soft); color: var(--orange-d);
+  padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em; margin-bottom: 14px;
+  width: max-content;
+}
+.card.pitch .tag{ background: var(--teal-soft); color: #1d4e4e; }
+.card.prd .tag{ background: var(--green-soft); color: #3e5121; }
+.card .cta{
+  margin-top: auto; display: inline-flex; align-items: center; gap: 6px;
+  color: var(--orange); font-weight: 700; font-size: 14.5px;
+}
+.card.pitch .cta{ color: var(--teal); }
+.card.prd .cta{ color: var(--green); }
+.card .meta{
+  font-size: 12px; color: var(--soft); margin-top: 8px;
+  border-top: 1px dashed var(--line); padding-top: 10px;
+}
+
+.story{
+  background:#fff; border-radius: 16px; padding: 32px; margin-top: 40px;
+  box-shadow: var(--shadow);
+}
+.story h2{ font-size: 22px; margin: 0 0 10px; }
+.story p{ color: var(--grey); margin: 0 0 12px; }
+.story ol{ color: var(--grey); padding-left: 22px; }
+.story ol li{ margin-bottom: 6px; }
+
+.kpis{
+  display:grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 28px 0 0;
+}
+.kpi{
+  background:#fff; border-radius: 14px; padding: 18px;
+  box-shadow: var(--shadow); border-left: 4px solid var(--orange);
+}
+.kpi .v{ font-size: 28px; font-weight: 800; letter-spacing:-0.02em; }
+.kpi .l{ font-size: 11.5px; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; font-weight:600; }
+
+footer{
+  text-align: center; padding: 40px 0; color: var(--soft); font-size: 12.5px;
+  border-top: 1px solid var(--line);
+}
+footer a{ color: var(--orange); text-decoration: none; }
+
+@media (max-width: 820px){
+  h1{ font-size: 34px; }
+  .grid, .kpis{ grid-template-columns: 1fr; }
+  .kpis{ grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">LIPL South-Region Dealer · Sales + After-Sales</div>
+    <h1>One CRM for the dealer.<br><span>One sheet for the OEM. One Tally for the books.</span></h1>
+    <p class="sub">Three documents to walk a dealer principal from <em>here's the problem</em> to <em>here's what to approve</em>. Built on real data analysis from the existing master file; mocked customer names throughout the demo.</p>
+    <div class="pillset">
+      <div class="pill">Source data · <b>~1,200 leads</b>, 6-month sample</div>
+      <div class="pill">Prepared by <b>Brightmindworks</b></div>
+      <div class="pill">Draft v1.2 · for vendor &amp; principal review</div>
+    </div>
+  </div>
+</header>
+<div style="background:#FFF7E0; border-left:4px solid #C9A66B; padding:10px 16px; font-size:13px; color:#7A4A3A; margin: 10px 0 18px; border-radius: 0 8px 8px 0;"><b>📌 Illustrative data:</b> All numbers, customer names, model codes, territory codes and financier names below are fictional, used for demonstration only. They are not the dealer's actual data.</div>
+
+
+<main class="wrap">
+
+  <div class="intro">
+    <h2>Pick a starting point</h2>
+    <p>The fastest tour is to open the <b>Demo</b> first and walk the dealer principal through the role tabs — Rep, Service Engineer, Back Office, Principal, Sheet, Tally. Then leave the <b>Pitch</b> behind, and hand the <b>PRD</b> to whichever vendor you choose.</p>
+  </div>
+
+  <div class="grid">
+
+    <a class="card demo" href="./demo/">
+      <div class="ico">▶</div>
+      <span class="tag">Working demo</span>
+      <h3>Interactive Demo</h3>
+      <p>Clickable prototype covering the full sales + service lifecycle: rep creates lead → back office approves → OEM updates the Google Sheet → service request comes in → engineer completes the job → Tally posts an invoice. Six role tabs.</p>
+      <span class="cta">Open the demo →</span>
+      <div class="meta">Self-contained single page · state persists in your browser · works offline</div>
+    </a>
+
+    <a class="card pitch" href="./pitch/">
+      <div class="ico">📊</div>
+      <span class="tag">For the dealer principal</span>
+      <h3>Approval Pitch</h3>
+      <p>The leave-behind document. Opportunity sized from real data, visual mockups, 4-week POC plan (₹8–12L), 7-month MVP plan (₹50–75L), investment + ROI, and a three-item ask for approval.</p>
+      <span class="cta">Open the pitch →</span>
+      <div class="meta">Print-friendly · share as a single URL or export to PDF from the browser</div>
+    </a>
+
+    <a class="card prd" href="./prd/">
+      <div class="ico">🛠</div>
+      <span class="tag">For the dev vendor</span>
+      <h3>PRD &amp; Plan</h3>
+      <p>End-to-end technical spec: data analysis, as-is/to-be workflows, 9 modules with user stories, data model, architecture, tech stack, NFRs, roadmap, team, cost, risks, acceptance criteria. All diagrams embedded.</p>
+      <span class="cta">Open the PRD →</span>
+      <div class="meta">For RFP / vendor selection · full appendix of every column mapped to entities</div>
+    </a>
+
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">1,200</div><div class="l">Leads analysed</div></div>
+    <div class="kpi"><div class="v">~75%</div><div class="l">Already deployed</div></div>
+    <div class="kpi"><div class="v">~200</div><div class="l">Open leads with no follow-up</div></div>
+    <div class="kpi"><div class="v">~99%</div><div class="l">Missing follow-up dates</div></div>
+  </div>
+
+  <div class="story">
+    <h2>The story in five lines</h2>
+    <ol>
+      <li>The South-Region dealer tracks ~1,200 leads in a Google Sheet shared with LIPL. Back office transcribes calls from sales reps; OEM edits the OEM-marked columns in place.</li>
+      <li>Sales is healthy (~75% deploy) but follow-up discipline is broken: ~200 of ~200 open leads have no follow-up date, lead source is captured ~2% of the time, contact ~10%.</li>
+      <li>After-sales runs on WhatsApp, phone calls, and Tally. Service requests, spares from the OEM, inventory, and the AMC reminder schedule have no system of record.</li>
+      <li>The new CRM moves lead creation to a mobile app, makes back office the approver, and adds a service desk + spares inventory module. The Google Sheet stays for OEM. Tally stays for the books — both keep working unchanged.</li>
+      <li>Approve the 4-week POC. See it work in Zone-N1. Then approve the MVP if the numbers add up.</li>
+    </ol>
+  </div>
+
+</main>
+
+<footer class="wrap">
+  Prepared by <a href="https://brightmindworks.com">Brightmindworks</a> · Self-contained static site, deployable to any host (GitHub Pages, Netlify, Vercel, S3, Cloudflare Pages)
+</footer>
+
+</body>
+</html>
